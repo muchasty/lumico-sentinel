@@ -1,6 +1,11 @@
 {
   "domain": "lumico_sentinel",
   "name": "LUMICO Sentinel",
+  "after_dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
   "codeowners": [
     "@muchasty"
   ],
@@ -14,10 +19,5 @@
   "issue_tracker": "https://github.com/muchasty/lumico-sentinel/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.10.0",
-  "after_dependencies": [
-    "frontend",
-    "http",
-    "panel_custom"
-  ]
+  "version": "0.10.0"
 }
