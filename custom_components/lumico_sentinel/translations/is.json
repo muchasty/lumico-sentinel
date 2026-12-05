@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Miðlægur listi yfir atburði, viðvaranir og viðhald. Bættu vöktuðum atriðum við eftir að samþættingin hefur verið búin til."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel er þegar uppsett."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Virk",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Hæsti forgangur",
+            "state": {
+              "alarm": "Hár",
+              "warning": "Miðlungs",
+              "info": "Lágur",
+              "reminder": "Áminning"
+            }
+          },
+          "unacknowledged": {
+            "name": "Óstaðfest"
+          },
+          "ongoing": {
+            "name": "Í gangi"
+          },
+          "unacknowledged_alarms": {
+            "name": "Óstaðfestar viðvaranir"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel er ekki hlaðið."
+    },
+    "not_found": {
+      "message": "Atburður fannst ekki ({detail})."
+    },
+    "already_open": {
+      "message": "Virkur atburður er þegar til fyrir þennan lykil ({detail})."
+    },
+    "db_closed": {
+      "message": "Atburðagagnagrunnurinn er lokaður."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Upplýsingar (lágur)",
+        "warning": "Aðvörun (miðlungs)",
+        "alarm": "Viðvörun (hár)",
+        "reminder": "Áminning (lægst)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Öryggi",
+        "detection": "Staða skynjara",
+        "offline": "Tenging",
+        "battery": "Rafhlaða",
+        "maintenance": "Viðhald",
+        "custom": "Sérsniðið"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Tilkynna atburð",
+      "description": "Bætir atburði við Sentinel-listann. Endurtekin tilkynning með sama lykli hækkar teljarann ×N.",
+      "fields": {
+        "key": {
+          "name": "Lykill",
+          "description": "Einkvæmt auðkenni uppruna (tvítekningarsíun)."
+        },
+        "severity": {
+          "name": "Alvarleiki",
+          "description": "Forgangur atburðar."
+        },
+        "type": {
+          "name": "Tegund",
+          "description": "Tegund atburðar (hefur áhrif á röð við jafnan forgang)."
+        },
+        "title": {
+          "name": "Titill",
+          "description": "Texti, eða vörpun tungumálakóða yfir á texta (t.d. en, pl)."
+        },
+        "message": {
+          "name": "Skilaboð",
+          "description": "Texti, eða vörpun tungumálakóða yfir á texta (t.d. en, pl)."
+        },
+        "icon": {
+          "name": "Tákn",
+          "description": "MDI-tákn."
+        },
+        "source": {
+          "name": "Upprunaeining",
+          "description": "Einingin sem atburðurinn varðar."
+        },
+        "tap_action": {
+          "name": "Aðgerð við snertingu",
+          "description": "T.d. navigate eða more-info."
+        },
+        "msg_key": {
+          "name": "Skilaboðalykill",
+          "description": "Þýðingarlykill (í stað texta)."
+        },
+        "params": {
+          "name": "Færibreytur",
+          "description": "Færibreytur skilaboða."
+        },
+        "image": {
+          "name": "Mynd",
+          "description": "Slóð að mynd atriðis, t.d. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Þarfnast ekki staðfestingar",
+          "description": "Upplýsingaatburður: sýnilegur meðan hann varir, hverfur sporlaust þegar honum lýkur."
+        }
+      }
+    },
+    "clear": {
+      "name": "Ljúka atburði",
+      "description": "Merkir atburðinn sem liðinn hjá. Óstaðfestir atburðir haldast á listanum þar til þeir eru staðfestir.",
+      "fields": {
+        "key": {
+          "name": "Lykill",
+          "description": "Lykill atburðar."
+        }
+      }
+    },
+    "ack": {
+      "name": "Staðfesta",
+      "description": "Staðfestir atburð (eftir lykli eða auðkenni).",
+      "fields": {
+        "key": {
+          "name": "Lykill",
+          "description": "Lykill atburðar."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Auðkenni atburðar."
+        }
+      }
+    },
+    "unack": {
+      "name": "Endurheimta sem virkan",
+      "description": "Fjarlægir staðfestinguna; atburðurinn fer aftur á listann yfir virka.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Auðkenni atburðar."
+        }
+      }
+    }
+  }
+}

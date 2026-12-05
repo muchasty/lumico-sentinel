@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Centrāls notikumu, trauksmju un apkopes saraksts. Uzraugāmos vienumus pievienojiet pēc integrācijas izveides."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel jau ir konfigurēts."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktīvie",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Augstākā prioritāte",
+            "state": {
+              "alarm": "Augsta",
+              "warning": "Vidēja",
+              "info": "Zema",
+              "reminder": "Atgādinājums"
+            }
+          },
+          "unacknowledged": {
+            "name": "Neapstiprinātie"
+          },
+          "ongoing": {
+            "name": "Notiekošie"
+          },
+          "unacknowledged_alarms": {
+            "name": "Neapstiprinātās trauksmes"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel nav ielādēts."
+    },
+    "not_found": {
+      "message": "Notikums nav atrasts ({detail})."
+    },
+    "already_open": {
+      "message": "Šai atslēgai jau ir aktīvs notikums ({detail})."
+    },
+    "db_closed": {
+      "message": "Notikumu datubāze ir aizvērta."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (zema)",
+        "warning": "Brīdinājums (vidēja)",
+        "alarm": "Trauksme (augsta)",
+        "reminder": "Atgādinājums (zemākā)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Drošība",
+        "detection": "Sensora stāvoklis",
+        "offline": "Savienojamība",
+        "battery": "Baterija",
+        "maintenance": "Apkope",
+        "custom": "Pielāgots"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Ziņot par notikumu",
+      "description": "Pievieno notikumu Sentinel sarakstam. Atkārtota ziņošana ar to pašu atslēgu palielina skaitītāju ×N.",
+      "fields": {
+        "key": {
+          "name": "Atslēga",
+          "description": "Avota unikāls identifikators (dublikātu novēršana)."
+        },
+        "severity": {
+          "name": "Nopietnība",
+          "description": "Notikuma prioritāte."
+        },
+        "type": {
+          "name": "Tips",
+          "description": "Notikuma veids (ietekmē secību pie vienādas prioritātes)."
+        },
+        "title": {
+          "name": "Virsraksts",
+          "description": "Teksts vai valodu kodu un tekstu kartējums (piem., en, pl)."
+        },
+        "message": {
+          "name": "Ziņojums",
+          "description": "Teksts vai valodu kodu un tekstu kartējums (piem., en, pl)."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "MDI ikona."
+        },
+        "source": {
+          "name": "Avota vienība",
+          "description": "Vienība, uz kuru attiecas notikums."
+        },
+        "tap_action": {
+          "name": "Pieskāriena darbība",
+          "description": "Piem., navigate vai more-info."
+        },
+        "msg_key": {
+          "name": "Ziņojuma atslēga",
+          "description": "Tulkojuma atslēga (teksta vietā)."
+        },
+        "params": {
+          "name": "Parametri",
+          "description": "Ziņojuma parametri."
+        },
+        "image": {
+          "name": "Attēls",
+          "description": "Vienuma attēla ceļš, piem., /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Apstiprinājums nav nepieciešams",
+          "description": "Informatīvs notikums: redzams, kamēr ilgst, beidzoties pazūd bez pēdām."
+        }
+      }
+    },
+    "clear": {
+      "name": "Beigt notikumu",
+      "description": "Atzīmē notikumu kā beigušos. Neapstiprinātie notikumi paliek sarakstā līdz apstiprināšanai.",
+      "fields": {
+        "key": {
+          "name": "Atslēga",
+          "description": "Notikuma atslēga."
+        }
+      }
+    },
+    "ack": {
+      "name": "Apstiprināt",
+      "description": "Apstiprina notikumu (pēc atslēgas vai ID).",
+      "fields": {
+        "key": {
+          "name": "Atslēga",
+          "description": "Notikuma atslēga."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Notikuma ID."
+        }
+      }
+    },
+    "unack": {
+      "name": "Atjaunot kā aktīvu",
+      "description": "Noņem apstiprinājumu; notikums atgriežas aktīvo sarakstā.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Notikuma ID."
+        }
+      }
+    }
+  }
+}

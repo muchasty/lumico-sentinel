@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Liosta lárnach d'imeachtaí, d'aláraim agus de chothabháil. Cuir míreanna faoi mhaoirseacht leis tar éis an comhtháthú a chruthú."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Tá LUMICO Sentinel cumraithe cheana féin."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Gníomhach",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Tosaíocht is airde",
+            "state": {
+              "alarm": "Ard",
+              "warning": "Meánach",
+              "info": "Íseal",
+              "reminder": "Meabhrúchán"
+            }
+          },
+          "unacknowledged": {
+            "name": "Gan admháil"
+          },
+          "ongoing": {
+            "name": "Ar siúl"
+          },
+          "unacknowledged_alarms": {
+            "name": "Aláraim gan admháil"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Níl LUMICO Sentinel luchtaithe."
+    },
+    "not_found": {
+      "message": "Níor aimsíodh an t-imeacht ({detail})."
+    },
+    "already_open": {
+      "message": "Tá imeacht gníomhach ann cheana féin don eochair seo ({detail})."
+    },
+    "db_closed": {
+      "message": "Tá bunachar sonraí na n-imeachtaí dúnta."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Eolas (íseal)",
+        "warning": "Rabhadh (meánach)",
+        "alarm": "Aláram (ard)",
+        "reminder": "Meabhrúchán (is ísle)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Sábháilteacht",
+        "detection": "Staid braiteora",
+        "offline": "Nascacht",
+        "battery": "Ceallra",
+        "maintenance": "Cothabháil",
+        "custom": "Saincheaptha"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Tuairiscigh imeacht",
+      "description": "Cuireann sé imeacht le liosta Sentinel. Má thuairiscítear an eochair chéanna arís, méadaítear an t-áiritheoir ×N.",
+      "fields": {
+        "key": {
+          "name": "Eochair",
+          "description": "Aitheantóir uathúil na foinse (dídhúbláil)."
+        },
+        "severity": {
+          "name": "Déine",
+          "description": "Tosaíocht an imeachta."
+        },
+        "type": {
+          "name": "Cineál",
+          "description": "Cineál an imeachta (bíonn tionchar aige ar an ord nuair is ionann an tosaíocht)."
+        },
+        "title": {
+          "name": "Teideal",
+          "description": "Téacs, nó mapáil ó chóid teanga go téacsanna (m.sh. en, pl)."
+        },
+        "message": {
+          "name": "Teachtaireacht",
+          "description": "Téacs, nó mapáil ó chóid teanga go téacsanna (m.sh. en, pl)."
+        },
+        "icon": {
+          "name": "Deilbhín",
+          "description": "Deilbhín mdi."
+        },
+        "source": {
+          "name": "Aonán foinse",
+          "description": "An t-aonán a bhaineann leis an imeacht."
+        },
+        "tap_action": {
+          "name": "Gníomh tapála",
+          "description": "M.sh. navigate nó more-info."
+        },
+        "msg_key": {
+          "name": "Eochair teachtaireachta",
+          "description": "Eochair aistriúcháin (in ionad téacs)."
+        },
+        "params": {
+          "name": "Paraiméadair",
+          "description": "Paraiméadair na teachtaireachta."
+        },
+        "image": {
+          "name": "Íomhá",
+          "description": "Cosán chuig íomhá na míre, m.sh. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Níl gá le haitheantas",
+          "description": "Imeacht faisnéise: le feiceáil fad a mhaireann sé, imíonn sé gan rian nuair a chríochnaíonn sé."
+        }
+      }
+    },
+    "clear": {
+      "name": "Glan imeacht",
+      "description": "Marcálann sé an t-imeacht mar imeacht atá thart. Fanann imeachtaí gan admháil ar an liosta go dtí go n-admhaítear iad.",
+      "fields": {
+        "key": {
+          "name": "Eochair",
+          "description": "Eochair an imeachta."
+        }
+      }
+    },
+    "ack": {
+      "name": "Admhaigh",
+      "description": "Admhaíonn sé imeacht (de réir eochrach nó aitheantais).",
+      "fields": {
+        "key": {
+          "name": "Eochair",
+          "description": "Eochair an imeachta."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Aitheantas an imeachta."
+        }
+      }
+    },
+    "unack": {
+      "name": "Athchóirigh go gníomhach",
+      "description": "Baineann sé an admháil; filleann an t-imeacht ar liosta na n-imeachtaí gníomhacha.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Aitheantas an imeachta."
+        }
+      }
+    }
+  }
+}

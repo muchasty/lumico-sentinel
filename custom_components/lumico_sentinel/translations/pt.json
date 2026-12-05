@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Lista central de eventos, alarmes e manutenção. Adicione os elementos supervisionados depois de criar a integração."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "O LUMICO Sentinel já está configurado."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Ativos",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Prioridade mais alta",
+            "state": {
+              "alarm": "Alta",
+              "warning": "Média",
+              "info": "Baixa",
+              "reminder": "Lembrete"
+            }
+          },
+          "unacknowledged": {
+            "name": "Não confirmados"
+          },
+          "ongoing": {
+            "name": "Em curso"
+          },
+          "unacknowledged_alarms": {
+            "name": "Alarmes não confirmados"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "O LUMICO Sentinel não está carregado."
+    },
+    "not_found": {
+      "message": "Evento não encontrado ({detail})."
+    },
+    "already_open": {
+      "message": "Já existe um evento ativo para esta chave ({detail})."
+    },
+    "db_closed": {
+      "message": "A base de dados de eventos está fechada."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (baixa)",
+        "warning": "Aviso (média)",
+        "alarm": "Alarme (alta)",
+        "reminder": "Lembrete (mínima)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Segurança",
+        "detection": "Estado do sensor",
+        "offline": "Conectividade",
+        "battery": "Bateria",
+        "maintenance": "Manutenção",
+        "custom": "Personalizado"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Comunicar evento",
+      "description": "Adiciona um evento à lista do Sentinel. Comunicar novamente a mesma chave incrementa o contador ×N.",
+      "fields": {
+        "key": {
+          "name": "Chave",
+          "description": "Identificador único da origem (desduplicação)."
+        },
+        "severity": {
+          "name": "Gravidade",
+          "description": "Prioridade do evento."
+        },
+        "type": {
+          "name": "Tipo",
+          "description": "Tipo de evento (afeta a ordem com igual prioridade)."
+        },
+        "title": {
+          "name": "Título",
+          "description": "Texto, ou um mapeamento de códigos de idioma para textos (por ex. en, pl)."
+        },
+        "message": {
+          "name": "Mensagem",
+          "description": "Texto, ou um mapeamento de códigos de idioma para textos (por ex. en, pl)."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Ícone mdi."
+        },
+        "source": {
+          "name": "Entidade de origem",
+          "description": "Entidade a que o evento diz respeito."
+        },
+        "tap_action": {
+          "name": "Ação ao tocar",
+          "description": "Por ex. navigate ou more-info."
+        },
+        "msg_key": {
+          "name": "Chave da mensagem",
+          "description": "Chave de tradução (em vez de texto)."
+        },
+        "params": {
+          "name": "Parâmetros",
+          "description": "Parâmetros da mensagem."
+        },
+        "image": {
+          "name": "Imagem",
+          "description": "Caminho da imagem do elemento, por ex. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Não requer confirmação",
+          "description": "Evento informativo: visível enquanto dura, removido sem rasto quando termina."
+        }
+      }
+    },
+    "clear": {
+      "name": "Encerrar evento",
+      "description": "Marca o evento como terminado. Os eventos não confirmados permanecem na lista até serem confirmados.",
+      "fields": {
+        "key": {
+          "name": "Chave",
+          "description": "Chave do evento."
+        }
+      }
+    },
+    "ack": {
+      "name": "Confirmar",
+      "description": "Confirma um evento (por chave ou ID).",
+      "fields": {
+        "key": {
+          "name": "Chave",
+          "description": "Chave do evento."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID do evento."
+        }
+      }
+    },
+    "unack": {
+      "name": "Restaurar para ativos",
+      "description": "Remove a confirmação; o evento volta à lista de ativos.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID do evento."
+        }
+      }
+    }
+  }
+}

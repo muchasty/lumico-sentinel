@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Listă centrală de evenimente, alarme și mentenanță. Elementele monitorizate se adaugă după crearea integrării."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel este deja configurat."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Active",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Cea mai mare prioritate",
+            "state": {
+              "alarm": "Ridicată",
+              "warning": "Medie",
+              "info": "Scăzută",
+              "reminder": "Memento"
+            }
+          },
+          "unacknowledged": {
+            "name": "Neconfirmate"
+          },
+          "ongoing": {
+            "name": "În desfășurare"
+          },
+          "unacknowledged_alarms": {
+            "name": "Alarme neconfirmate"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel nu este încărcat."
+    },
+    "not_found": {
+      "message": "Evenimentul nu a fost găsit ({detail})."
+    },
+    "already_open": {
+      "message": "Există deja un eveniment activ pentru această cheie ({detail})."
+    },
+    "db_closed": {
+      "message": "Baza de date a evenimentelor este închisă."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (scăzută)",
+        "warning": "Avertisment (medie)",
+        "alarm": "Alarmă (ridicată)",
+        "reminder": "Memento (cel mai scăzut)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Siguranță",
+        "detection": "Starea senzorului",
+        "offline": "Conectivitate",
+        "battery": "Baterie",
+        "maintenance": "Mentenanță",
+        "custom": "Personalizat"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Raportează eveniment",
+      "description": "Adaugă un eveniment în lista Sentinel. Raportarea din nou a aceleiași chei mărește contorul ×N.",
+      "fields": {
+        "key": {
+          "name": "Cheie",
+          "description": "Identificator unic al sursei (deduplicare)."
+        },
+        "severity": {
+          "name": "Gravitate",
+          "description": "Prioritatea evenimentului."
+        },
+        "type": {
+          "name": "Tip",
+          "description": "Tipul evenimentului (influențează ordinea la prioritate egală)."
+        },
+        "title": {
+          "name": "Titlu",
+          "description": "Text sau o asociere între coduri de limbă și texte (de ex. en, pl)."
+        },
+        "message": {
+          "name": "Mesaj",
+          "description": "Text sau o asociere între coduri de limbă și texte (de ex. en, pl)."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "Pictogramă mdi."
+        },
+        "source": {
+          "name": "Entitate sursă",
+          "description": "Entitatea la care se referă evenimentul."
+        },
+        "tap_action": {
+          "name": "Acțiune la atingere",
+          "description": "De ex. navigate sau more-info."
+        },
+        "msg_key": {
+          "name": "Cheia mesajului",
+          "description": "Cheie de traducere (în loc de text)."
+        },
+        "params": {
+          "name": "Parametri",
+          "description": "Parametrii mesajului."
+        },
+        "image": {
+          "name": "Imagine",
+          "description": "Calea imaginii elementului, de ex. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Nu necesită confirmare",
+          "description": "Eveniment informativ: vizibil cât durează, dispare fără urmă când se încheie."
+        }
+      }
+    },
+    "clear": {
+      "name": "Închide evenimentul",
+      "description": "Marchează evenimentul ca încheiat. Evenimentele neconfirmate rămân în listă până la confirmare.",
+      "fields": {
+        "key": {
+          "name": "Cheie",
+          "description": "Cheia evenimentului."
+        }
+      }
+    },
+    "ack": {
+      "name": "Confirmă",
+      "description": "Confirmă un eveniment (după cheie sau ID).",
+      "fields": {
+        "key": {
+          "name": "Cheie",
+          "description": "Cheia evenimentului."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID-ul evenimentului."
+        }
+      }
+    },
+    "unack": {
+      "name": "Restaurează ca activ",
+      "description": "Elimină confirmarea; evenimentul revine în lista celor active.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID-ul evenimentului."
+        }
+      }
+    }
+  }
+}

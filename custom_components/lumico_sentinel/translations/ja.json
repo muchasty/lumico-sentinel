@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "イベント、アラーム、メンテナンスを一元管理するリストです。監視対象の項目は、統合を作成した後に追加します。"
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel はすでに設定されています。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "アクティブ",
+        "state_attributes": {
+          "top_severity": {
+            "name": "最高優先度",
+            "state": {
+              "alarm": "高",
+              "warning": "中",
+              "info": "低",
+              "reminder": "リマインダー"
+            }
+          },
+          "unacknowledged": {
+            "name": "未確認"
+          },
+          "ongoing": {
+            "name": "継続中"
+          },
+          "unacknowledged_alarms": {
+            "name": "未確認のアラーム"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel が読み込まれていません。"
+    },
+    "not_found": {
+      "message": "イベントが見つかりません ({detail})。"
+    },
+    "already_open": {
+      "message": "このキーにはすでにアクティブなイベントがあります ({detail})。"
+    },
+    "db_closed": {
+      "message": "イベントデータベースが閉じられています。"
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "情報 (低)",
+        "warning": "警告 (中)",
+        "alarm": "アラーム (高)",
+        "reminder": "リマインダー（最低）"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "安全",
+        "detection": "センサー状態",
+        "offline": "接続",
+        "battery": "バッテリー",
+        "maintenance": "メンテナンス",
+        "custom": "カスタム"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "イベントを発生",
+      "description": "Sentinel のリストにイベントを追加します。同じキーで再度発生させると ×N カウンターが増えます。",
+      "fields": {
+        "key": {
+          "name": "キー",
+          "description": "ソースの一意な識別子 (重複排除)。"
+        },
+        "severity": {
+          "name": "重要度",
+          "description": "イベントの優先度。"
+        },
+        "type": {
+          "name": "種類",
+          "description": "イベントの種類 (優先度が同じ場合の並び順に影響)。"
+        },
+        "title": {
+          "name": "タイトル",
+          "description": "テキスト、または言語コードとテキストの対応 (例: en, pl)。"
+        },
+        "message": {
+          "name": "メッセージ",
+          "description": "テキスト、または言語コードとテキストの対応 (例: en, pl)。"
+        },
+        "icon": {
+          "name": "アイコン",
+          "description": "mdi アイコン。"
+        },
+        "source": {
+          "name": "ソースエンティティ",
+          "description": "イベントに関連するエンティティ。"
+        },
+        "tap_action": {
+          "name": "タップ時の動作",
+          "description": "例: navigate または more-info。"
+        },
+        "msg_key": {
+          "name": "メッセージキー",
+          "description": "翻訳キー (テキストの代わりに使用)。"
+        },
+        "params": {
+          "name": "パラメーター",
+          "description": "メッセージのパラメーター。"
+        },
+        "image": {
+          "name": "画像",
+          "description": "項目の画像のパス。例: /local/lumico_sentinel/filter.jpg。"
+        },
+        "no_ack": {
+          "name": "確認不要",
+          "description": "情報イベント：継続中は表示され、解消すると跡を残さず消えます。"
+        }
+      }
+    },
+    "clear": {
+      "name": "イベントを解除",
+      "description": "イベントを解消済みにします。未確認のイベントは確認されるまでリストに残ります。",
+      "fields": {
+        "key": {
+          "name": "キー",
+          "description": "イベントのキー。"
+        }
+      }
+    },
+    "ack": {
+      "name": "確認",
+      "description": "イベントを確認します (キーまたは ID で指定)。",
+      "fields": {
+        "key": {
+          "name": "キー",
+          "description": "イベントのキー。"
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "イベント ID。"
+        }
+      }
+    },
+    "unack": {
+      "name": "アクティブに戻す",
+      "description": "確認を取り消し、イベントをアクティブのリストに戻します。",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "イベント ID。"
+        }
+      }
+    }
+  }
+}

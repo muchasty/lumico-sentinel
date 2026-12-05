@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "集中管理事件、警报和维护任务的列表。创建集成后即可添加监控项。"
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel 已配置。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "活动",
+        "state_attributes": {
+          "top_severity": {
+            "name": "最高优先级",
+            "state": {
+              "alarm": "高",
+              "warning": "中",
+              "info": "低",
+              "reminder": "提醒"
+            }
+          },
+          "unacknowledged": {
+            "name": "未确认"
+          },
+          "ongoing": {
+            "name": "进行中"
+          },
+          "unacknowledged_alarms": {
+            "name": "未确认的警报"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel 未加载。"
+    },
+    "not_found": {
+      "message": "未找到事件（{detail}）。"
+    },
+    "already_open": {
+      "message": "此键已存在活动事件（{detail}）。"
+    },
+    "db_closed": {
+      "message": "事件数据库已关闭。"
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "信息（低）",
+        "warning": "警告（中）",
+        "alarm": "警报（高）",
+        "reminder": "提醒（最低）"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "安全",
+        "detection": "传感器状态",
+        "offline": "连接",
+        "battery": "电池",
+        "maintenance": "维护",
+        "custom": "自定义"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "触发事件",
+      "description": "向 Sentinel 列表添加事件。使用相同的键再次触发会使 ×N 计数增加。",
+      "fields": {
+        "key": {
+          "name": "键",
+          "description": "来源的唯一标识符（去重）。"
+        },
+        "severity": {
+          "name": "严重程度",
+          "description": "事件优先级。"
+        },
+        "type": {
+          "name": "类型",
+          "description": "事件类别（优先级相同时影响排序）。"
+        },
+        "title": {
+          "name": "标题",
+          "description": "文本，或语言代码到文本的映射（例如 en、pl）。"
+        },
+        "message": {
+          "name": "消息",
+          "description": "文本，或语言代码到文本的映射（例如 en、pl）。"
+        },
+        "icon": {
+          "name": "图标",
+          "description": "mdi 图标。"
+        },
+        "source": {
+          "name": "来源实体",
+          "description": "事件相关的实体。"
+        },
+        "tap_action": {
+          "name": "点击操作",
+          "description": "例如 navigate 或 more-info。"
+        },
+        "msg_key": {
+          "name": "消息键",
+          "description": "翻译键（代替文本）。"
+        },
+        "params": {
+          "name": "参数",
+          "description": "消息参数。"
+        },
+        "image": {
+          "name": "图片",
+          "description": "项目图片路径，例如 /local/lumico_sentinel/filter.jpg。"
+        },
+        "no_ack": {
+          "name": "无需确认",
+          "description": "信息事件：持续期间显示，结束后不留痕迹地消失。"
+        }
+      }
+    },
+    "clear": {
+      "name": "清除事件",
+      "description": "将事件标记为已解除。未确认的事件会保留在列表中，直到被确认。",
+      "fields": {
+        "key": {
+          "name": "键",
+          "description": "事件键。"
+        }
+      }
+    },
+    "ack": {
+      "name": "确认",
+      "description": "确认事件（按键或 ID）。",
+      "fields": {
+        "key": {
+          "name": "键",
+          "description": "事件键。"
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "事件 ID。"
+        }
+      }
+    },
+    "unack": {
+      "name": "恢复为活动",
+      "description": "撤销确认；事件返回活动列表。",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "事件 ID。"
+        }
+      }
+    }
+  }
+}

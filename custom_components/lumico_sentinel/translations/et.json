@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Sündmuste, häirete ja hoolduse keskne loend. Jälgitavad üksused saad lisada pärast integratsiooni loomist."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel on juba seadistatud."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktiivsed",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Kõrgeim prioriteet",
+            "state": {
+              "alarm": "Kõrge",
+              "warning": "Keskmine",
+              "info": "Madal",
+              "reminder": "Meeldetuletus"
+            }
+          },
+          "unacknowledged": {
+            "name": "Kinnitamata"
+          },
+          "ongoing": {
+            "name": "Kestvad"
+          },
+          "unacknowledged_alarms": {
+            "name": "Kinnitamata häired"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel ei ole laaditud."
+    },
+    "not_found": {
+      "message": "Sündmust ei leitud ({detail})."
+    },
+    "already_open": {
+      "message": "Selle võtmega on juba aktiivne sündmus ({detail})."
+    },
+    "db_closed": {
+      "message": "Sündmuste andmebaas on suletud."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (madal)",
+        "warning": "Hoiatus (keskmine)",
+        "alarm": "Häire (kõrge)",
+        "reminder": "Meeldetuletus (madalaim)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Ohutus",
+        "detection": "Anduri olek",
+        "offline": "Ühenduvus",
+        "battery": "Aku",
+        "maintenance": "Hooldus",
+        "custom": "Kohandatud"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Teata sündmusest",
+      "description": "Lisab sündmuse Sentineli loendisse. Sama võtme uuesti teatamine suurendab loendurit ×N.",
+      "fields": {
+        "key": {
+          "name": "Võti",
+          "description": "Allika kordumatu tunnus (duplikaatide eemaldamine)."
+        },
+        "severity": {
+          "name": "Raskusaste",
+          "description": "Sündmuse prioriteet."
+        },
+        "type": {
+          "name": "Tüüp",
+          "description": "Sündmuse liik (mõjutab järjekorda sama prioriteedi korral)."
+        },
+        "title": {
+          "name": "Pealkiri",
+          "description": "Tekst või keelekoodide ja tekstide vastavus (nt en, pl)."
+        },
+        "message": {
+          "name": "Sõnum",
+          "description": "Tekst või keelekoodide ja tekstide vastavus (nt en, pl)."
+        },
+        "icon": {
+          "name": "Ikoon",
+          "description": "MDI ikoon."
+        },
+        "source": {
+          "name": "Allikaolem",
+          "description": "Olem, mida sündmus puudutab."
+        },
+        "tap_action": {
+          "name": "Puudutustoiming",
+          "description": "Nt navigate või more-info."
+        },
+        "msg_key": {
+          "name": "Sõnumi võti",
+          "description": "Tõlkevõti (teksti asemel)."
+        },
+        "params": {
+          "name": "Parameetrid",
+          "description": "Sõnumi parameetrid."
+        },
+        "image": {
+          "name": "Pilt",
+          "description": "Üksuse pildi tee, nt /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Kinnitust pole vaja",
+          "description": "Teavitav sündmus: nähtav, kuni see kestab, lõppedes kaob jäljetult."
+        }
+      }
+    },
+    "clear": {
+      "name": "Lõpeta sündmus",
+      "description": "Märgib sündmuse möödunuks. Kinnitamata sündmused jäävad loendisse kuni kinnitamiseni.",
+      "fields": {
+        "key": {
+          "name": "Võti",
+          "description": "Sündmuse võti."
+        }
+      }
+    },
+    "ack": {
+      "name": "Kinnita",
+      "description": "Kinnitab sündmuse (võtme või ID järgi).",
+      "fields": {
+        "key": {
+          "name": "Võti",
+          "description": "Sündmuse võti."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Sündmuse ID."
+        }
+      }
+    },
+    "unack": {
+      "name": "Taasta aktiivseks",
+      "description": "Eemaldab kinnituse; sündmus naaseb aktiivsete loendisse.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Sündmuse ID."
+        }
+      }
+    }
+  }
+}

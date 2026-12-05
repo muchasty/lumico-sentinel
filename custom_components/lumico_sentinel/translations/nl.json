@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Centrale lijst met gebeurtenissen, alarmen en onderhoud. Voeg bewaakte items toe nadat de integratie is aangemaakt."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel is al geconfigureerd."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Actief",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Hoogste prioriteit",
+            "state": {
+              "alarm": "Hoog",
+              "warning": "Gemiddeld",
+              "info": "Laag",
+              "reminder": "Herinnering"
+            }
+          },
+          "unacknowledged": {
+            "name": "Onbevestigd"
+          },
+          "ongoing": {
+            "name": "Lopend"
+          },
+          "unacknowledged_alarms": {
+            "name": "Onbevestigde alarmen"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel is niet geladen."
+    },
+    "not_found": {
+      "message": "Gebeurtenis niet gevonden ({detail})."
+    },
+    "already_open": {
+      "message": "Er bestaat al een actieve gebeurtenis voor deze sleutel ({detail})."
+    },
+    "db_closed": {
+      "message": "De gebeurtenissendatabase is gesloten."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (laag)",
+        "warning": "Waarschuwing (gemiddeld)",
+        "alarm": "Alarm (hoog)",
+        "reminder": "Herinnering (laagst)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Veiligheid",
+        "detection": "Sensorstatus",
+        "offline": "Connectiviteit",
+        "battery": "Batterij",
+        "maintenance": "Onderhoud",
+        "custom": "Aangepast"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Gebeurtenis melden",
+      "description": "Voegt een gebeurtenis toe aan de Sentinel-lijst. Opnieuw melden met dezelfde sleutel verhoogt de teller ×N.",
+      "fields": {
+        "key": {
+          "name": "Sleutel",
+          "description": "Unieke identificatie van de bron (deduplicatie)."
+        },
+        "severity": {
+          "name": "Ernst",
+          "description": "Prioriteit van de gebeurtenis."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Soort gebeurtenis (bepaalt de volgorde bij gelijke prioriteit)."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Tekst, of een koppeling van taalcodes aan teksten (bijv. en, pl)."
+        },
+        "message": {
+          "name": "Bericht",
+          "description": "Tekst, of een koppeling van taalcodes aan teksten (bijv. en, pl)."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "MDI-pictogram."
+        },
+        "source": {
+          "name": "Bronentiteit",
+          "description": "Entiteit waarop de gebeurtenis betrekking heeft."
+        },
+        "tap_action": {
+          "name": "Tikactie",
+          "description": "Bijv. navigate of more-info."
+        },
+        "msg_key": {
+          "name": "Berichtsleutel",
+          "description": "Vertaalsleutel (in plaats van tekst)."
+        },
+        "params": {
+          "name": "Parameters",
+          "description": "Parameters van het bericht."
+        },
+        "image": {
+          "name": "Afbeelding",
+          "description": "Pad naar de afbeelding van het item, bijv. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Geen bevestiging nodig",
+          "description": "Informatieve gebeurtenis: zichtbaar zolang ze duurt, verdwijnt spoorloos als ze eindigt."
+        }
+      }
+    },
+    "clear": {
+      "name": "Gebeurtenis beëindigen",
+      "description": "Markeert de gebeurtenis als beëindigd. Onbevestigde gebeurtenissen blijven in de lijst tot ze bevestigd zijn.",
+      "fields": {
+        "key": {
+          "name": "Sleutel",
+          "description": "Sleutel van de gebeurtenis."
+        }
+      }
+    },
+    "ack": {
+      "name": "Bevestigen",
+      "description": "Bevestigt een gebeurtenis (op sleutel of ID).",
+      "fields": {
+        "key": {
+          "name": "Sleutel",
+          "description": "Sleutel van de gebeurtenis."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID van de gebeurtenis."
+        }
+      }
+    },
+    "unack": {
+      "name": "Terugzetten naar actief",
+      "description": "Verwijdert de bevestiging; de gebeurtenis keert terug naar de lijst met actieve items.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID van de gebeurtenis."
+        }
+      }
+    }
+  }
+}

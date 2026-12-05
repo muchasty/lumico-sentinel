@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Centrinis įvykių, aliarmų ir priežiūros sąrašas. Stebimus elementus pridėkite sukūrę integraciją."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel jau sukonfigūruotas."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktyvūs",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Aukščiausias prioritetas",
+            "state": {
+              "alarm": "Aukštas",
+              "warning": "Vidutinis",
+              "info": "Žemas",
+              "reminder": "Priminimas"
+            }
+          },
+          "unacknowledged": {
+            "name": "Nepatvirtinti"
+          },
+          "ongoing": {
+            "name": "Vykstantys"
+          },
+          "unacknowledged_alarms": {
+            "name": "Nepatvirtinti aliarmai"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel neįkeltas."
+    },
+    "not_found": {
+      "message": "Įvykis nerastas ({detail})."
+    },
+    "already_open": {
+      "message": "Šiam raktui jau yra aktyvus įvykis ({detail})."
+    },
+    "db_closed": {
+      "message": "Įvykių duomenų bazė uždaryta."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Informacija (žemas)",
+        "warning": "Įspėjimas (vidutinis)",
+        "alarm": "Aliarmas (aukštas)",
+        "reminder": "Priminimas (žemiausia)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Sauga",
+        "detection": "Jutiklio būsena",
+        "offline": "Ryšys",
+        "battery": "Baterija",
+        "maintenance": "Priežiūra",
+        "custom": "Pasirinktinis"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Pranešti apie įvykį",
+      "description": "Prideda įvykį į Sentinel sąrašą. Pakartotinai pranešus tą patį raktą, didėja skaitiklis ×N.",
+      "fields": {
+        "key": {
+          "name": "Raktas",
+          "description": "Unikalus šaltinio identifikatorius (dublikatų šalinimas)."
+        },
+        "severity": {
+          "name": "Svarba",
+          "description": "Įvykio prioritetas."
+        },
+        "type": {
+          "name": "Tipas",
+          "description": "Įvykio rūšis (lemia tvarką esant vienodam prioritetui)."
+        },
+        "title": {
+          "name": "Pavadinimas",
+          "description": "Tekstas arba kalbų kodų ir tekstų atitikmenys (pvz., en, pl)."
+        },
+        "message": {
+          "name": "Pranešimas",
+          "description": "Tekstas arba kalbų kodų ir tekstų atitikmenys (pvz., en, pl)."
+        },
+        "icon": {
+          "name": "Piktograma",
+          "description": "MDI piktograma."
+        },
+        "source": {
+          "name": "Šaltinio objektas",
+          "description": "Objektas, su kuriuo susijęs įvykis."
+        },
+        "tap_action": {
+          "name": "Veiksmas palietus",
+          "description": "Pvz., navigate arba more-info."
+        },
+        "msg_key": {
+          "name": "Pranešimo raktas",
+          "description": "Vertimo raktas (vietoj teksto)."
+        },
+        "params": {
+          "name": "Parametrai",
+          "description": "Pranešimo parametrai."
+        },
+        "image": {
+          "name": "Paveikslėlis",
+          "description": "Elemento paveikslėlio kelias, pvz., /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Patvirtinti nereikia",
+          "description": "Informacinis įvykis: matomas, kol trunka, pasibaigus dingsta be pėdsakų."
+        }
+      }
+    },
+    "clear": {
+      "name": "Užbaigti įvykį",
+      "description": "Pažymi įvykį kaip pasibaigusį. Nepatvirtinti įvykiai lieka sąraše, kol bus patvirtinti.",
+      "fields": {
+        "key": {
+          "name": "Raktas",
+          "description": "Įvykio raktas."
+        }
+      }
+    },
+    "ack": {
+      "name": "Patvirtinti",
+      "description": "Patvirtina įvykį (pagal raktą arba ID).",
+      "fields": {
+        "key": {
+          "name": "Raktas",
+          "description": "Įvykio raktas."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Įvykio ID."
+        }
+      }
+    },
+    "unack": {
+      "name": "Grąžinti į aktyvius",
+      "description": "Pašalina patvirtinimą; įvykis grįžta į aktyvių sąrašą.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Įvykio ID."
+        }
+      }
+    }
+  }
+}

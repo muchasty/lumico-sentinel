@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Zentrale Liste für Ereignisse, Alarme und Wartung. Überwachte Elemente fügst du hinzu, nachdem die Integration erstellt wurde."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel ist bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktiv",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Höchste Priorität",
+            "state": {
+              "alarm": "Hoch",
+              "warning": "Mittel",
+              "info": "Niedrig",
+              "reminder": "Erinnerung"
+            }
+          },
+          "unacknowledged": {
+            "name": "Unbestätigt"
+          },
+          "ongoing": {
+            "name": "Andauernd"
+          },
+          "unacknowledged_alarms": {
+            "name": "Unbestätigte Alarme"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel ist nicht geladen."
+    },
+    "not_found": {
+      "message": "Ereignis nicht gefunden ({detail})."
+    },
+    "already_open": {
+      "message": "Für diesen Schlüssel existiert bereits ein aktives Ereignis ({detail})."
+    },
+    "db_closed": {
+      "message": "Die Ereignisdatenbank ist geschlossen."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (niedrig)",
+        "warning": "Warnung (mittel)",
+        "alarm": "Alarm (hoch)",
+        "reminder": "Erinnerung (niedrigste)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Sicherheit",
+        "detection": "Sensorzustand",
+        "offline": "Verbindung",
+        "battery": "Batterie",
+        "maintenance": "Wartung",
+        "custom": "Benutzerdefiniert"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Ereignis melden",
+      "description": "Fügt der Sentinel-Liste ein Ereignis hinzu. Eine erneute Meldung mit demselben Schlüssel erhöht den Zähler ×N.",
+      "fields": {
+        "key": {
+          "name": "Schlüssel",
+          "description": "Eindeutige Kennung der Quelle (Deduplizierung)."
+        },
+        "severity": {
+          "name": "Schweregrad",
+          "description": "Priorität des Ereignisses."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Art des Ereignisses (beeinflusst die Reihenfolge bei gleicher Priorität)."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Text oder eine Zuordnung von Sprachcodes zu Texten (z. B. en, pl)."
+        },
+        "message": {
+          "name": "Meldung",
+          "description": "Text oder eine Zuordnung von Sprachcodes zu Texten (z. B. en, pl)."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "MDI-Symbol."
+        },
+        "source": {
+          "name": "Quell-Entität",
+          "description": "Entität, auf die sich das Ereignis bezieht."
+        },
+        "tap_action": {
+          "name": "Tippaktion",
+          "description": "Z. B. navigate oder more-info."
+        },
+        "msg_key": {
+          "name": "Meldungsschlüssel",
+          "description": "Übersetzungsschlüssel (statt Text)."
+        },
+        "params": {
+          "name": "Parameter",
+          "description": "Parameter der Meldung."
+        },
+        "image": {
+          "name": "Bild",
+          "description": "Pfad zum Bild des Elements, z. B. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Keine Bestätigung nötig",
+          "description": "Informationsereignis: sichtbar, solange es besteht, verschwindet spurlos, wenn es endet."
+        }
+      }
+    },
+    "clear": {
+      "name": "Ereignis beendet",
+      "description": "Markiert das Ereignis als beendet. Unbestätigte Ereignisse bleiben bis zur Bestätigung in der Liste.",
+      "fields": {
+        "key": {
+          "name": "Schlüssel",
+          "description": "Schlüssel des Ereignisses."
+        }
+      }
+    },
+    "ack": {
+      "name": "Bestätigen",
+      "description": "Bestätigt ein Ereignis (per Schlüssel oder ID).",
+      "fields": {
+        "key": {
+          "name": "Schlüssel",
+          "description": "Schlüssel des Ereignisses."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID des Ereignisses."
+        }
+      }
+    },
+    "unack": {
+      "name": "Wieder aktivieren",
+      "description": "Hebt die Bestätigung auf; das Ereignis kehrt in die Liste der aktiven Ereignisse zurück.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID des Ereignisses."
+        }
+      }
+    }
+  }
+}

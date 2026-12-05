@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Liste centrale des événements, alarmes et opérations de maintenance. Ajoutez les éléments surveillés après la création de l'intégration."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel est déjà configuré."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Actifs",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Priorité la plus élevée",
+            "state": {
+              "alarm": "Haute",
+              "warning": "Moyenne",
+              "info": "Basse",
+              "reminder": "Rappel"
+            }
+          },
+          "unacknowledged": {
+            "name": "Non acquittés"
+          },
+          "ongoing": {
+            "name": "En cours"
+          },
+          "unacknowledged_alarms": {
+            "name": "Alarmes non acquittées"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel n'est pas chargé."
+    },
+    "not_found": {
+      "message": "Événement introuvable ({detail})."
+    },
+    "already_open": {
+      "message": "Un événement actif existe déjà pour cette clé ({detail})."
+    },
+    "db_closed": {
+      "message": "La base de données des événements est fermée."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (basse)",
+        "warning": "Avertissement (moyenne)",
+        "alarm": "Alarme (haute)",
+        "reminder": "Rappel (le plus bas)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Sécurité",
+        "detection": "État du capteur",
+        "offline": "Connectivité",
+        "battery": "Batterie",
+        "maintenance": "Maintenance",
+        "custom": "Personnalisé"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Signaler un événement",
+      "description": "Ajoute un événement à la liste Sentinel. Signaler à nouveau la même clé incrémente le compteur ×N.",
+      "fields": {
+        "key": {
+          "name": "Clé",
+          "description": "Identifiant unique de la source (déduplication)."
+        },
+        "severity": {
+          "name": "Gravité",
+          "description": "Priorité de l'événement."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Nature de l'événement (influe sur l'ordre à priorité égale)."
+        },
+        "title": {
+          "name": "Titre",
+          "description": "Texte, ou correspondance entre codes de langue et textes (par ex. en, pl)."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Texte, ou correspondance entre codes de langue et textes (par ex. en, pl)."
+        },
+        "icon": {
+          "name": "Icône",
+          "description": "Icône mdi."
+        },
+        "source": {
+          "name": "Entité source",
+          "description": "Entité concernée par l'événement."
+        },
+        "tap_action": {
+          "name": "Action au toucher",
+          "description": "Par ex. navigate ou more-info."
+        },
+        "msg_key": {
+          "name": "Clé du message",
+          "description": "Clé de traduction (au lieu d'un texte)."
+        },
+        "params": {
+          "name": "Paramètres",
+          "description": "Paramètres du message."
+        },
+        "image": {
+          "name": "Image",
+          "description": "Chemin de l'image de l'élément, par ex. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Aucune confirmation requise",
+          "description": "Événement informatif : visible tant qu'il dure, supprimé sans trace à sa fin."
+        }
+      }
+    },
+    "clear": {
+      "name": "Clore l'événement",
+      "description": "Marque l'événement comme terminé. Les événements non acquittés restent dans la liste jusqu'à leur acquittement.",
+      "fields": {
+        "key": {
+          "name": "Clé",
+          "description": "Clé de l'événement."
+        }
+      }
+    },
+    "ack": {
+      "name": "Acquitter",
+      "description": "Acquitte un événement (par clé ou par ID).",
+      "fields": {
+        "key": {
+          "name": "Clé",
+          "description": "Clé de l'événement."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID de l'événement."
+        }
+      }
+    },
+    "unack": {
+      "name": "Remettre en actif",
+      "description": "Annule l'acquittement ; l'événement revient dans la liste des actifs.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID de l'événement."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Центральний список подій, тривог і обслуговування. Елементи нагляду можна додати після створення інтеграції."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel уже налаштовано."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Активні",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Найвищий пріоритет",
+            "state": {
+              "alarm": "Високий",
+              "warning": "Середній",
+              "info": "Низький",
+              "reminder": "Нагадування"
+            }
+          },
+          "unacknowledged": {
+            "name": "Непідтверджені"
+          },
+          "ongoing": {
+            "name": "Триваючі"
+          },
+          "unacknowledged_alarms": {
+            "name": "Непідтверджені тривоги"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel не завантажено."
+    },
+    "not_found": {
+      "message": "Подію не знайдено ({detail})."
+    },
+    "already_open": {
+      "message": "Для цього ключа вже існує активна подія ({detail})."
+    },
+    "db_closed": {
+      "message": "Базу даних подій закрито."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Інформація (низький)",
+        "warning": "Попередження (середній)",
+        "alarm": "Тривога (високий)",
+        "reminder": "Нагадування (найнижчий)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Безпека",
+        "detection": "Стан датчика",
+        "offline": "Зв'язок",
+        "battery": "Батарея",
+        "maintenance": "Обслуговування",
+        "custom": "Власне"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Повідомити про подію",
+      "description": "Додає подію до списку Sentinel. Повторне повідомлення з тим самим ключем збільшує лічильник ×N.",
+      "fields": {
+        "key": {
+          "name": "Ключ",
+          "description": "Унікальний ідентифікатор джерела (усунення дублікатів)."
+        },
+        "severity": {
+          "name": "Важливість",
+          "description": "Пріоритет події."
+        },
+        "type": {
+          "name": "Тип",
+          "description": "Вид події (впливає на порядок за однакового пріоритету)."
+        },
+        "title": {
+          "name": "Заголовок",
+          "description": "Текст або відповідність кодів мов текстам (напр. en, pl)."
+        },
+        "message": {
+          "name": "Повідомлення",
+          "description": "Текст або відповідність кодів мов текстам (напр. en, pl)."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок mdi."
+        },
+        "source": {
+          "name": "Сутність-джерело",
+          "description": "Сутність, якої стосується подія."
+        },
+        "tap_action": {
+          "name": "Дія при натисканні",
+          "description": "Напр. navigate або more-info."
+        },
+        "msg_key": {
+          "name": "Ключ повідомлення",
+          "description": "Ключ перекладу (замість тексту)."
+        },
+        "params": {
+          "name": "Параметри",
+          "description": "Параметри повідомлення."
+        },
+        "image": {
+          "name": "Зображення",
+          "description": "Шлях до зображення елемента, напр. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Не потребує підтвердження",
+          "description": "Інформаційна подія: видима, поки триває, після завершення зникає без сліду."
+        }
+      }
+    },
+    "clear": {
+      "name": "Завершити подію",
+      "description": "Позначає подію як завершену. Непідтверджені події залишаються в списку до підтвердження.",
+      "fields": {
+        "key": {
+          "name": "Ключ",
+          "description": "Ключ події."
+        }
+      }
+    },
+    "ack": {
+      "name": "Підтвердити",
+      "description": "Підтверджує подію (за ключем або ID).",
+      "fields": {
+        "key": {
+          "name": "Ключ",
+          "description": "Ключ події."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID події."
+        }
+      }
+    },
+    "unack": {
+      "name": "Повернути до активних",
+      "description": "Скасовує підтвердження; подія повертається до списку активних.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID події."
+        }
+      }
+    }
+  }
+}

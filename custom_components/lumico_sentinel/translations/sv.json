@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Central lista över händelser, larm och underhåll. Lägg till övervakade objekt när integrationen har skapats."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel är redan konfigurerad."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktiva",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Högsta prioritet",
+            "state": {
+              "alarm": "Hög",
+              "warning": "Medel",
+              "info": "Låg",
+              "reminder": "Påminnelse"
+            }
+          },
+          "unacknowledged": {
+            "name": "Okvitterade"
+          },
+          "ongoing": {
+            "name": "Pågående"
+          },
+          "unacknowledged_alarms": {
+            "name": "Okvitterade larm"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel är inte laddad."
+    },
+    "not_found": {
+      "message": "Händelsen hittades inte ({detail})."
+    },
+    "already_open": {
+      "message": "Det finns redan en aktiv händelse för den här nyckeln ({detail})."
+    },
+    "db_closed": {
+      "message": "Händelsedatabasen är stängd."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (låg)",
+        "warning": "Varning (medel)",
+        "alarm": "Larm (hög)",
+        "reminder": "Påminnelse (lägst)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Säkerhet",
+        "detection": "Sensortillstånd",
+        "offline": "Anslutning",
+        "battery": "Batteri",
+        "maintenance": "Underhåll",
+        "custom": "Anpassad"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Rapportera händelse",
+      "description": "Lägger till en händelse i Sentinel-listan. Att rapportera samma nyckel igen ökar räknaren ×N.",
+      "fields": {
+        "key": {
+          "name": "Nyckel",
+          "description": "Unik identifierare för källan (deduplicering)."
+        },
+        "severity": {
+          "name": "Allvarlighetsgrad",
+          "description": "Händelsens prioritet."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Typ av händelse (påverkar ordningen vid samma prioritet)."
+        },
+        "title": {
+          "name": "Rubrik",
+          "description": "Text, eller en mappning från språkkoder till texter (t.ex. en, pl)."
+        },
+        "message": {
+          "name": "Meddelande",
+          "description": "Text, eller en mappning från språkkoder till texter (t.ex. en, pl)."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "MDI-ikon."
+        },
+        "source": {
+          "name": "Källentitet",
+          "description": "Entiteten som händelsen gäller."
+        },
+        "tap_action": {
+          "name": "Tryckåtgärd",
+          "description": "T.ex. navigate eller more-info."
+        },
+        "msg_key": {
+          "name": "Meddelandenyckel",
+          "description": "Översättningsnyckel (i stället för text)."
+        },
+        "params": {
+          "name": "Parametrar",
+          "description": "Meddelandets parametrar."
+        },
+        "image": {
+          "name": "Bild",
+          "description": "Sökväg till objektets bild, t.ex. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Kräver ingen bekräftelse",
+          "description": "Informativ händelse: visas medan den pågår och försvinner spårlöst när den upphör."
+        }
+      }
+    },
+    "clear": {
+      "name": "Avsluta händelse",
+      "description": "Markerar händelsen som upphörd. Okvitterade händelser ligger kvar i listan tills de kvitteras.",
+      "fields": {
+        "key": {
+          "name": "Nyckel",
+          "description": "Händelsens nyckel."
+        }
+      }
+    },
+    "ack": {
+      "name": "Kvittera",
+      "description": "Kvitterar en händelse (via nyckel eller ID).",
+      "fields": {
+        "key": {
+          "name": "Nyckel",
+          "description": "Händelsens nyckel."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Händelsens ID."
+        }
+      }
+    },
+    "unack": {
+      "name": "Återställ till aktiv",
+      "description": "Tar bort kvitteringen; händelsen återgår till listan över aktiva.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Händelsens ID."
+        }
+      }
+    }
+  }
+}

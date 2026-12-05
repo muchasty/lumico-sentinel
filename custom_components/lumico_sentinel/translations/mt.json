@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Lista ċentrali ta' avvenimenti, allarmi u manutenzjoni. Żid l-elementi sorveljati wara li tinħoloq l-integrazzjoni."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel diġà kkonfigurat."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Attivi",
+        "state_attributes": {
+          "top_severity": {
+            "name": "L-ogħla prijorità",
+            "state": {
+              "alarm": "Għolja",
+              "warning": "Medja",
+              "info": "Baxxa",
+              "reminder": "Tfakkira"
+            }
+          },
+          "unacknowledged": {
+            "name": "Mhux ikkonfermati"
+          },
+          "ongoing": {
+            "name": "Għaddejjin"
+          },
+          "unacknowledged_alarms": {
+            "name": "Allarmi mhux ikkonfermati"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel mhuwiex mgħobbi."
+    },
+    "not_found": {
+      "message": "L-avveniment ma nstabx ({detail})."
+    },
+    "already_open": {
+      "message": "Diġà jeżisti avveniment attiv għal din iċ-ċavetta ({detail})."
+    },
+    "db_closed": {
+      "message": "Id-database tal-avvenimenti hija magħluqa."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Informazzjoni (baxxa)",
+        "warning": "Twissija (medja)",
+        "alarm": "Allarm (għolja)",
+        "reminder": "Tfakkira (l-aktar baxxa)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Sigurtà",
+        "detection": "Stat tas-sensur",
+        "offline": "Konnettività",
+        "battery": "Batterija",
+        "maintenance": "Manutenzjoni",
+        "custom": "Personalizzat"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Irrapporta avveniment",
+      "description": "Iżid avveniment mal-lista ta' Sentinel. Jekk l-istess ċavetta tiġi rrappurtata mill-ġdid, il-counter ×N jiżdied.",
+      "fields": {
+        "key": {
+          "name": "Ċavetta",
+          "description": "Identifikatur uniku tas-sors (tneħħija ta' duplikati)."
+        },
+        "severity": {
+          "name": "Severità",
+          "description": "Prijorità tal-avveniment."
+        },
+        "type": {
+          "name": "Tip",
+          "description": "Tip ta' avveniment (jaffettwa l-ordni meta l-prijorità tkun l-istess)."
+        },
+        "title": {
+          "name": "Titlu",
+          "description": "Test, jew mappa minn kodiċijiet tal-lingwa għal testi (eż. en, pl)."
+        },
+        "message": {
+          "name": "Messaġġ",
+          "description": "Test, jew mappa minn kodiċijiet tal-lingwa għal testi (eż. en, pl)."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona mdi."
+        },
+        "source": {
+          "name": "Entità sors",
+          "description": "L-entità li għaliha jirreferi l-avveniment."
+        },
+        "tap_action": {
+          "name": "Azzjoni meta tagħfas",
+          "description": "Eż. navigate jew more-info."
+        },
+        "msg_key": {
+          "name": "Ċavetta tal-messaġġ",
+          "description": "Ċavetta tat-traduzzjoni (minflok test)."
+        },
+        "params": {
+          "name": "Parametri",
+          "description": "Parametri tal-messaġġ."
+        },
+        "image": {
+          "name": "Immaġni",
+          "description": "Triq għall-immaġni tal-element, eż. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Ma teħtieġx konferma",
+          "description": "Avveniment informattiv: jidher sakemm idum, jisparixxi mingħajr traċċa meta jispiċċa."
+        }
+      }
+    },
+    "clear": {
+      "name": "Agħlaq l-avveniment",
+      "description": "Jimmarka l-avveniment bħala li għadda. Avvenimenti mhux ikkonfermati jibqgħu fil-lista sakemm jiġu kkonfermati.",
+      "fields": {
+        "key": {
+          "name": "Ċavetta",
+          "description": "Ċavetta tal-avveniment."
+        }
+      }
+    },
+    "ack": {
+      "name": "Ikkonferma",
+      "description": "Jikkonferma avveniment (permezz taċ-ċavetta jew tal-ID).",
+      "fields": {
+        "key": {
+          "name": "Ċavetta",
+          "description": "Ċavetta tal-avveniment."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID tal-avveniment."
+        }
+      }
+    },
+    "unack": {
+      "name": "Irrestawra bħala attiv",
+      "description": "Ineħħi l-konferma; l-avveniment jerġa' lura fil-lista tal-attivi.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID tal-avveniment."
+        }
+      }
+    }
+  }
+}

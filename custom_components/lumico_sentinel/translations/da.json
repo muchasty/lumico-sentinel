@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Central liste over hændelser, alarmer og vedligeholdelse. Tilføj overvågede elementer, når integrationen er oprettet."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel er allerede konfigureret."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktive",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Højeste prioritet",
+            "state": {
+              "alarm": "Høj",
+              "warning": "Middel",
+              "info": "Lav",
+              "reminder": "Påmindelse"
+            }
+          },
+          "unacknowledged": {
+            "name": "Ikke kvitterede"
+          },
+          "ongoing": {
+            "name": "Igangværende"
+          },
+          "unacknowledged_alarms": {
+            "name": "Ikke kvitterede alarmer"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel er ikke indlæst."
+    },
+    "not_found": {
+      "message": "Hændelsen blev ikke fundet ({detail})."
+    },
+    "already_open": {
+      "message": "Der findes allerede en aktiv hændelse for denne nøgle ({detail})."
+    },
+    "db_closed": {
+      "message": "Hændelsesdatabasen er lukket."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (lav)",
+        "warning": "Advarsel (middel)",
+        "alarm": "Alarm (høj)",
+        "reminder": "Påmindelse (lavest)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Sikkerhed",
+        "detection": "Sensortilstand",
+        "offline": "Forbindelse",
+        "battery": "Batteri",
+        "maintenance": "Vedligeholdelse",
+        "custom": "Brugerdefineret"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Rapportér hændelse",
+      "description": "Tilføjer en hændelse til Sentinel-listen. Gentagen rapportering af samme nøgle øger tælleren ×N.",
+      "fields": {
+        "key": {
+          "name": "Nøgle",
+          "description": "Unik identifikator for kilden (deduplikering)."
+        },
+        "severity": {
+          "name": "Alvorlighed",
+          "description": "Hændelsens prioritet."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Hændelsens art (påvirker rækkefølgen ved samme prioritet)."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Tekst eller en tilknytning af sprogkoder til tekster (f.eks. en, pl)."
+        },
+        "message": {
+          "name": "Meddelelse",
+          "description": "Tekst eller en tilknytning af sprogkoder til tekster (f.eks. en, pl)."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "MDI-ikon."
+        },
+        "source": {
+          "name": "Kildeentitet",
+          "description": "Entiteten, som hændelsen vedrører."
+        },
+        "tap_action": {
+          "name": "Tryk-handling",
+          "description": "F.eks. navigate eller more-info."
+        },
+        "msg_key": {
+          "name": "Meddelelsesnøgle",
+          "description": "Oversættelsesnøgle (i stedet for tekst)."
+        },
+        "params": {
+          "name": "Parametre",
+          "description": "Meddelelsens parametre."
+        },
+        "image": {
+          "name": "Billede",
+          "description": "Sti til elementets billede, f.eks. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Kræver ikke bekræftelse",
+          "description": "Informativ hændelse: vises, mens den varer, og forsvinder sporløst, når den ophører."
+        }
+      }
+    },
+    "clear": {
+      "name": "Afslut hændelse",
+      "description": "Markerer hændelsen som ophørt. Ikke kvitterede hændelser bliver på listen, indtil de kvitteres.",
+      "fields": {
+        "key": {
+          "name": "Nøgle",
+          "description": "Hændelsens nøgle."
+        }
+      }
+    },
+    "ack": {
+      "name": "Kvittér",
+      "description": "Kvitterer for en hændelse (via nøgle eller ID).",
+      "fields": {
+        "key": {
+          "name": "Nøgle",
+          "description": "Hændelsens nøgle."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Hændelsens ID."
+        }
+      }
+    },
+    "unack": {
+      "name": "Gendan som aktiv",
+      "description": "Fjerner kvitteringen; hændelsen vender tilbage til listen over aktive.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Hændelsens ID."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Središnji popis događaja, alarma i održavanja. Nadzirane stavke dodajte nakon što stvorite integraciju."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel je već konfiguriran."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktivno",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Najviši prioritet",
+            "state": {
+              "alarm": "Visok",
+              "warning": "Srednji",
+              "info": "Nizak",
+              "reminder": "Podsjetnik"
+            }
+          },
+          "unacknowledged": {
+            "name": "Nepotvrđeno"
+          },
+          "ongoing": {
+            "name": "U tijeku"
+          },
+          "unacknowledged_alarms": {
+            "name": "Nepotvrđeni alarmi"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel nije učitan."
+    },
+    "not_found": {
+      "message": "Događaj nije pronađen ({detail})."
+    },
+    "already_open": {
+      "message": "Za ovaj ključ već postoji aktivan događaj ({detail})."
+    },
+    "db_closed": {
+      "message": "Baza događaja je zatvorena."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (nizak)",
+        "warning": "Upozorenje (srednji)",
+        "alarm": "Alarm (visok)",
+        "reminder": "Podsjetnik (najniži)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Sigurnost",
+        "detection": "Stanje senzora",
+        "offline": "Povezivost",
+        "battery": "Baterija",
+        "maintenance": "Održavanje",
+        "custom": "Prilagođeno"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Prijavi događaj",
+      "description": "Dodaje događaj na popis Sentinel. Ponovna prijava istog ključa povećava brojač ×N.",
+      "fields": {
+        "key": {
+          "name": "Ključ",
+          "description": "Jedinstveni identifikator izvora (uklanjanje duplikata)."
+        },
+        "severity": {
+          "name": "Ozbiljnost",
+          "description": "Prioritet događaja."
+        },
+        "type": {
+          "name": "Vrsta",
+          "description": "Vrsta događaja (utječe na redoslijed pri jednakom prioritetu)."
+        },
+        "title": {
+          "name": "Naslov",
+          "description": "Tekst ili mapiranje kodova jezika na tekstove (npr. en, pl)."
+        },
+        "message": {
+          "name": "Poruka",
+          "description": "Tekst ili mapiranje kodova jezika na tekstove (npr. en, pl)."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona mdi."
+        },
+        "source": {
+          "name": "Izvorni entitet",
+          "description": "Entitet na koji se događaj odnosi."
+        },
+        "tap_action": {
+          "name": "Radnja na dodir",
+          "description": "Npr. navigate ili more-info."
+        },
+        "msg_key": {
+          "name": "Ključ poruke",
+          "description": "Ključ prijevoda (umjesto teksta)."
+        },
+        "params": {
+          "name": "Parametri",
+          "description": "Parametri poruke."
+        },
+        "image": {
+          "name": "Slika",
+          "description": "Putanja do slike stavke, npr. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Nije potrebna potvrda",
+          "description": "Informativni događaj: vidljiv dok traje, nakon završetka nestaje bez traga."
+        }
+      }
+    },
+    "clear": {
+      "name": "Završi događaj",
+      "description": "Označava događaj kao završen. Nepotvrđeni događaji ostaju na popisu dok se ne potvrde.",
+      "fields": {
+        "key": {
+          "name": "Ključ",
+          "description": "Ključ događaja."
+        }
+      }
+    },
+    "ack": {
+      "name": "Potvrdi",
+      "description": "Potvrđuje događaj (po ključu ili ID-u).",
+      "fields": {
+        "key": {
+          "name": "Ključ",
+          "description": "Ključ događaja."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID događaja."
+        }
+      }
+    },
+    "unack": {
+      "name": "Vrati u aktivne",
+      "description": "Uklanja potvrdu; događaj se vraća na popis aktivnih.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID događaja."
+        }
+      }
+    }
+  }
+}

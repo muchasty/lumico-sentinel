@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Central list of events, alarms and maintenance. Add supervised items after the integration is created."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Active",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Highest priority",
+            "state": {
+              "alarm": "High",
+              "warning": "Medium",
+              "info": "Low",
+              "reminder": "Reminder"
+            }
+          },
+          "unacknowledged": {
+            "name": "Unacknowledged"
+          },
+          "ongoing": {
+            "name": "Ongoing"
+          },
+          "unacknowledged_alarms": {
+            "name": "Unacknowledged alarms"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel is not loaded."
+    },
+    "not_found": {
+      "message": "Event not found ({detail})."
+    },
+    "already_open": {
+      "message": "An active event already exists for this key ({detail})."
+    },
+    "db_closed": {
+      "message": "The event database is closed."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (low)",
+        "warning": "Warning (medium)",
+        "alarm": "Alarm (high)",
+        "reminder": "Reminder (lowest)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Safety",
+        "detection": "Sensor state",
+        "offline": "Connectivity",
+        "battery": "Battery",
+        "maintenance": "Maintenance",
+        "custom": "Custom"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Raise event",
+      "description": "Adds an event to the Sentinel list. Raising the same key again increases the ×N counter.",
+      "fields": {
+        "key": {
+          "name": "Key",
+          "description": "Unique source identifier (deduplication)."
+        },
+        "severity": {
+          "name": "Severity",
+          "description": "Event priority."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Event kind (affects order at equal priority)."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Text, or a mapping of language codes to texts (e.g. en, pl)."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text, or a mapping of language codes to texts (e.g. en, pl)."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "mdi icon."
+        },
+        "source": {
+          "name": "Source entity",
+          "description": "Entity the event relates to."
+        },
+        "tap_action": {
+          "name": "Tap action",
+          "description": "E.g. navigate or more-info."
+        },
+        "msg_key": {
+          "name": "Message key",
+          "description": "Translation key (instead of text)."
+        },
+        "params": {
+          "name": "Parameters",
+          "description": "Message parameters."
+        },
+        "image": {
+          "name": "Image",
+          "description": "Item image path, e.g. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "No acknowledgement needed",
+          "description": "Informational event: shown while active, removed without a trace when it clears."
+        }
+      }
+    },
+    "clear": {
+      "name": "Clear event",
+      "description": "Marks the event as cleared. Unacknowledged events stay listed until acknowledged.",
+      "fields": {
+        "key": {
+          "name": "Key",
+          "description": "Event key."
+        }
+      }
+    },
+    "ack": {
+      "name": "Acknowledge",
+      "description": "Acknowledges an event (by key or ID).",
+      "fields": {
+        "key": {
+          "name": "Key",
+          "description": "Event key."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Event ID."
+        }
+      }
+    },
+    "unack": {
+      "name": "Restore to active",
+      "description": "Removes the acknowledgement; the event returns to the active list.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Event ID."
+        }
+      }
+    }
+  }
+}

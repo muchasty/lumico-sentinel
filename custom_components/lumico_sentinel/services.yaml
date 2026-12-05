@@ -1,0 +1,92 @@
+raise:
+  fields:
+    key:
+      required: true
+      example: treatment_plant_pump
+      selector:
+        text:
+    severity:
+      selector:
+        select:
+          translation_key: severity
+          options:
+            - reminder
+            - info
+            - warning
+            - alarm
+    type:
+      advanced: true
+      selector:
+        select:
+          translation_key: type
+          options:
+            - safety
+            - detection
+            - offline
+            - battery
+            - maintenance
+            - custom
+    title:
+      example: Treatment plant pump
+      selector:
+        text:
+    message:
+      example: Pumping takes longer than 7 min
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+    source:
+      advanced: true
+      selector:
+        entity:
+    tap_action:
+      advanced: true
+      example: '{"action": "navigate", "navigation_path": "/lovelace/0"}'
+      selector:
+        object:
+    msg_key:
+      advanced: true
+      selector:
+        text:
+    params:
+      advanced: true
+      selector:
+        object:
+    image:
+      advanced: true
+      selector:
+        text:
+    no_ack:
+      selector:
+        boolean:
+
+clear:
+  fields:
+    key:
+      required: true
+      example: treatment_plant_pump
+      selector:
+        text:
+
+ack:
+  fields:
+    key:
+      example: treatment_plant_pump
+      selector:
+        text:
+    event_id:
+      selector:
+        number:
+          min: 1
+          mode: box
+
+unack:
+  fields:
+    event_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box

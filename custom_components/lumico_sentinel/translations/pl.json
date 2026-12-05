@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Centralna lista zdarzeń, alarmów i konserwacji. Elementy nadzoru dodasz po utworzeniu integracji."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel jest już skonfigurowany."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktywne",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Najwyższy priorytet",
+            "state": {
+              "alarm": "Wysoki",
+              "warning": "Średni",
+              "info": "Niski",
+              "reminder": "Przypomnienie"
+            }
+          },
+          "unacknowledged": {
+            "name": "Niepotwierdzone"
+          },
+          "ongoing": {
+            "name": "Trwające"
+          },
+          "unacknowledged_alarms": {
+            "name": "Niepotwierdzone alarmy"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel nie jest załadowany."
+    },
+    "not_found": {
+      "message": "Nie znaleziono zdarzenia ({detail})."
+    },
+    "already_open": {
+      "message": "Dla tego klucza istnieje już aktywne zdarzenie ({detail})."
+    },
+    "db_closed": {
+      "message": "Baza zdarzeń jest zamknięta."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (niski)",
+        "warning": "Ostrzeżenie (średni)",
+        "alarm": "Alarm (wysoki)",
+        "reminder": "Przypomnienie (najniższy)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Bezpieczeństwo",
+        "detection": "Stan czujnika",
+        "offline": "Łączność",
+        "battery": "Bateria",
+        "maintenance": "Konserwacja",
+        "custom": "Własne"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Zgłoś zdarzenie",
+      "description": "Dodaje zdarzenie do listy Sentinel. Ponowne zgłoszenie tego samego klucza zwiększa licznik ×N.",
+      "fields": {
+        "key": {
+          "name": "Klucz",
+          "description": "Unikalny identyfikator źródła (deduplikacja)."
+        },
+        "severity": {
+          "name": "Ważność",
+          "description": "Priorytet zdarzenia."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Rodzaj zdarzenia (wpływa na kolejność przy równym priorytecie)."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Tekst lub mapa kodów języków na teksty (np. en, pl)."
+        },
+        "message": {
+          "name": "Komunikat",
+          "description": "Tekst lub mapa kodów języków na teksty (np. en, pl)."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona mdi."
+        },
+        "source": {
+          "name": "Encja źródłowa",
+          "description": "Encja, której dotyczy zdarzenie."
+        },
+        "tap_action": {
+          "name": "Akcja po kliknięciu",
+          "description": "Np. navigate lub more-info."
+        },
+        "msg_key": {
+          "name": "Klucz komunikatu",
+          "description": "Klucz tłumaczenia (zamiast tekstu)."
+        },
+        "params": {
+          "name": "Parametry",
+          "description": "Parametry komunikatu."
+        },
+        "image": {
+          "name": "Zdjęcie",
+          "description": "Ścieżka zdjęcia elementu, np. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Nie wymaga potwierdzenia",
+          "description": "Zdarzenie informacyjne: widoczne, dopóki trwa, po ustąpieniu znika bez śladu."
+        }
+      }
+    },
+    "clear": {
+      "name": "Zdarzenie ustąpiło",
+      "description": "Oznacza zdarzenie jako ustąpione. Niepotwierdzone zostaje na liście do potwierdzenia.",
+      "fields": {
+        "key": {
+          "name": "Klucz",
+          "description": "Klucz zdarzenia."
+        }
+      }
+    },
+    "ack": {
+      "name": "Potwierdź",
+      "description": "Potwierdza zdarzenie (po kluczu lub ID).",
+      "fields": {
+        "key": {
+          "name": "Klucz",
+          "description": "Klucz zdarzenia."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID zdarzenia."
+        }
+      }
+    },
+    "unack": {
+      "name": "Przywróć do aktywnych",
+      "description": "Kasuje potwierdzenie; zdarzenie wraca na listę aktywnych.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID zdarzenia."
+        }
+      }
+    }
+  }
+}

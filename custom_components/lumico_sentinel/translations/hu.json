@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Események, riasztások és karbantartás központi listája. A felügyelt elemeket az integráció létrehozása után adhatod hozzá."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "A LUMICO Sentinel már be van állítva."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktív",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Legmagasabb prioritás",
+            "state": {
+              "alarm": "Magas",
+              "warning": "Közepes",
+              "info": "Alacsony",
+              "reminder": "Emlékeztető"
+            }
+          },
+          "unacknowledged": {
+            "name": "Nyugtázatlan"
+          },
+          "ongoing": {
+            "name": "Folyamatban"
+          },
+          "unacknowledged_alarms": {
+            "name": "Nyugtázatlan riasztások"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "A LUMICO Sentinel nincs betöltve."
+    },
+    "not_found": {
+      "message": "Az esemény nem található ({detail})."
+    },
+    "already_open": {
+      "message": "Ehhez a kulcshoz már létezik aktív esemény ({detail})."
+    },
+    "db_closed": {
+      "message": "Az eseményadatbázis le van zárva."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (alacsony)",
+        "warning": "Figyelmeztetés (közepes)",
+        "alarm": "Riasztás (magas)",
+        "reminder": "Emlékeztető (legalacsonyabb)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Biztonság",
+        "detection": "Érzékelő állapota",
+        "offline": "Kapcsolat",
+        "battery": "Akkumulátor",
+        "maintenance": "Karbantartás",
+        "custom": "Egyéni"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Esemény jelentése",
+      "description": "Eseményt ad a Sentinel listához. Ugyanazon kulcs ismételt jelentése növeli a ×N számlálót.",
+      "fields": {
+        "key": {
+          "name": "Kulcs",
+          "description": "A forrás egyedi azonosítója (duplikációszűrés)."
+        },
+        "severity": {
+          "name": "Súlyosság",
+          "description": "Az esemény prioritása."
+        },
+        "type": {
+          "name": "Típus",
+          "description": "Az esemény fajtája (azonos prioritásnál a sorrendet befolyásolja)."
+        },
+        "title": {
+          "name": "Cím",
+          "description": "Szöveg, vagy nyelvkódokhoz rendelt szövegek (pl. en, pl)."
+        },
+        "message": {
+          "name": "Üzenet",
+          "description": "Szöveg, vagy nyelvkódokhoz rendelt szövegek (pl. en, pl)."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "MDI ikon."
+        },
+        "source": {
+          "name": "Forrás entitás",
+          "description": "Az entitás, amelyre az esemény vonatkozik."
+        },
+        "tap_action": {
+          "name": "Koppintási művelet",
+          "description": "Pl. navigate vagy more-info."
+        },
+        "msg_key": {
+          "name": "Üzenetkulcs",
+          "description": "Fordítási kulcs (szöveg helyett)."
+        },
+        "params": {
+          "name": "Paraméterek",
+          "description": "Az üzenet paraméterei."
+        },
+        "image": {
+          "name": "Kép",
+          "description": "Az elem képének útvonala, pl. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Nem igényel nyugtázást",
+          "description": "Tájékoztató esemény: amíg tart, látható, megszűnésekor nyom nélkül eltűnik."
+        }
+      }
+    },
+    "clear": {
+      "name": "Esemény lezárása",
+      "description": "Megszűntként jelöli az eseményt. A nyugtázatlan események a nyugtázásig a listán maradnak.",
+      "fields": {
+        "key": {
+          "name": "Kulcs",
+          "description": "Az esemény kulcsa."
+        }
+      }
+    },
+    "ack": {
+      "name": "Nyugtázás",
+      "description": "Nyugtáz egy eseményt (kulcs vagy azonosító alapján).",
+      "fields": {
+        "key": {
+          "name": "Kulcs",
+          "description": "Az esemény kulcsa."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Az esemény azonosítója."
+        }
+      }
+    },
+    "unack": {
+      "name": "Visszaállítás aktívvá",
+      "description": "Visszavonja a nyugtázást; az esemény visszakerül az aktív listára.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Az esemény azonosítója."
+        }
+      }
+    }
+  }
+}

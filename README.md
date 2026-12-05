@@ -1,0 +1,83 @@
+# LUMICO Sentinel
+
+A central supervision and notification hub for Home Assistant. Sentinel watches batteries, offline devices, safety sensors, custom conditions, maintenance schedules, and events sent from your own automations. It keeps one event list with acknowledgement and history, and sends each event to the right channels: mobile push, email, sirens, and a daily digest.
+
+> Status: beta (0.10.x). Used daily on a production installation. Feedback welcome.
+
+## Features
+
+- **One event list.** Events carry four severities: `alarm`, `warning`, `info` and `reminder`. Acknowledgement happens in the browser or the app, with a slide-to-confirm control. Every event is kept in a local SQLite archive.
+- **Supervision items**, configured in the UI with no YAML:
+  - `battery`: low battery across all devices, or a selected list, with a threshold and exclusions.
+  - `offline`: an entity that is `unavailable` (and optionally `unknown`) for N minutes.
+  - `safety`: smoke, gas, CO and moisture sensors, chosen by device class.
+  - `detection`: any entity above, below or equal to a value. Optional hold time and time window.
+  - `maintenance`: a recurring reminder every N days, weeks or months.
+  - `automation`: events raised from your own automations with `lumico_sentinel.raise` and `lumico_sentinel.clear`.
+- **Notification channels per item:**
+  - mobile push, with critical alerts on Android and iOS;
+  - email via the `email_notifier` custom integration;
+  - sirens;
+  - a daily HTML digest of open events.
+
+  Each mobile device can be muted in the panel.
+- **"No acknowledgement needed"** items clear automatically when the condition ends.
+- **Admin sidebar panel "Sentinel"** with sections for active events, supervision items, notifications and appearance.
+- **Lovelace cards:**
+  - `custom:lumico-sentinel-list-card`: the full event list and archive.
+  - `custom:lumico-sentinel-widget-card`: a compact top-priority widget. It can hide itself when there are no events, and a tap opens the list.
+  - `custom:lumico-sentinel-popup-card`: a full-screen alarm pop-up for wall tablets. It can wake the screen in Fully Kiosk, beep, and snooze.
+- Restart-safe. `unavailable`/`unknown` means "no data", there is a grace period after start, and no duplicate events.
+- UI in English and Polish. Integration strings ship in 29 languages.
+
+## Requirements
+
+- Home Assistant 2026.4 or newer.
+- Optional: the Home Assistant Companion app for push, and `email_notifier` for email.
+
+## Installation
+
+### HACS (custom repository)
+
+1. In HACS, open **⋮ → Custom repositories**. Add `https://github.com/muchasty/lumico-sentinel` with the category **Integration**.
+2. Install **LUMICO Sentinel** and restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → LUMICO Sentinel**.
+
+### Manual
+
+Copy `custom_components/lumico_sentinel` into your `config/custom_components/` folder, then restart Home Assistant.
+
+After installing or updating, do a full restart and hard-refresh the browser (Ctrl+F5) so the new cards load.
+
+## Using it from automations
+
+```yaml
+action: lumico_sentinel.raise
+data:
+  key: treatment_plant_pump
+  severity: warning
+  title: Treatment plant pump
+  message: Pumping takes longer than 7 min
+```
+
+```yaml
+action: lumico_sentinel.clear
+data:
+  key: treatment_plant_pump
+```
+
+If you create an item of type **automation** with the same key in the panel, its name, icon, severity and channels are used. Otherwise the event is created on the fly.
+
+Other services: `lumico_sentinel.ack` and `lumico_sentinel.unack`.
+
+## Development
+
+```bash
+pip install -r requirements_test.txt
+pytest -q tests
+python tools/build_translations.py   # regenerate translations/*.json
+```
+
+## License
+
+See [LICENSE](LICENSE). The bundled Inter font (`frontend/Inter-var.woff2`) is licensed under the SIL Open Font License 1.1 (see `frontend/Inter-LICENSE.txt`).

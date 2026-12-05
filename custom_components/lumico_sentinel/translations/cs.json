@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Centrální seznam událostí, alarmů a údržby. Sledované prvky přidáte po vytvoření integrace."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel je již nastaven."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktivní",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Nejvyšší priorita",
+            "state": {
+              "alarm": "Vysoká",
+              "warning": "Střední",
+              "info": "Nízká",
+              "reminder": "Připomínka"
+            }
+          },
+          "unacknowledged": {
+            "name": "Nepotvrzené"
+          },
+          "ongoing": {
+            "name": "Probíhající"
+          },
+          "unacknowledged_alarms": {
+            "name": "Nepotvrzené alarmy"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentinel není načten."
+    },
+    "not_found": {
+      "message": "Událost nebyla nalezena ({detail})."
+    },
+    "already_open": {
+      "message": "Pro tento klíč již existuje aktivní událost ({detail})."
+    },
+    "db_closed": {
+      "message": "Databáze událostí je uzavřena."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Info (nízká)",
+        "warning": "Varování (střední)",
+        "alarm": "Alarm (vysoká)",
+        "reminder": "Připomínka (nejnižší)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Bezpečnost",
+        "detection": "Stav senzoru",
+        "offline": "Konektivita",
+        "battery": "Baterie",
+        "maintenance": "Údržba",
+        "custom": "Vlastní"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Nahlásit událost",
+      "description": "Přidá událost do seznamu Sentinel. Opakované nahlášení stejného klíče zvýší počítadlo ×N.",
+      "fields": {
+        "key": {
+          "name": "Klíč",
+          "description": "Jedinečný identifikátor zdroje (deduplikace)."
+        },
+        "severity": {
+          "name": "Závažnost",
+          "description": "Priorita události."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Druh události (ovlivňuje pořadí při stejné prioritě)."
+        },
+        "title": {
+          "name": "Název",
+          "description": "Text, nebo mapa kódů jazyků na texty (např. en, pl)."
+        },
+        "message": {
+          "name": "Zpráva",
+          "description": "Text, nebo mapa kódů jazyků na texty (např. en, pl)."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona mdi."
+        },
+        "source": {
+          "name": "Zdrojová entita",
+          "description": "Entita, které se událost týká."
+        },
+        "tap_action": {
+          "name": "Akce po klepnutí",
+          "description": "Např. navigate nebo more-info."
+        },
+        "msg_key": {
+          "name": "Klíč zprávy",
+          "description": "Klíč překladu (místo textu)."
+        },
+        "params": {
+          "name": "Parametry",
+          "description": "Parametry zprávy."
+        },
+        "image": {
+          "name": "Obrázek",
+          "description": "Cesta k obrázku prvku, např. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Nevyžaduje potvrzení",
+          "description": "Informativní událost: viditelná, dokud trvá, po skončení zmizí beze stopy."
+        }
+      }
+    },
+    "clear": {
+      "name": "Ukončit událost",
+      "description": "Označí událost jako odeznělou. Nepotvrzené události zůstávají v seznamu až do potvrzení.",
+      "fields": {
+        "key": {
+          "name": "Klíč",
+          "description": "Klíč události."
+        }
+      }
+    },
+    "ack": {
+      "name": "Potvrdit",
+      "description": "Potvrdí událost (podle klíče nebo ID).",
+      "fields": {
+        "key": {
+          "name": "Klíč",
+          "description": "Klíč události."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "ID události."
+        }
+      }
+    },
+    "unack": {
+      "name": "Obnovit mezi aktivní",
+      "description": "Zruší potvrzení; událost se vrátí do seznamu aktivních.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "ID události."
+        }
+      }
+    }
+  }
+}

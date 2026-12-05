@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LUMICO Sentinel",
+        "description": "Keskitetty luettelo tapahtumista, hälytyksistä ja huolloista. Lisää valvottavat kohteet, kun integraatio on luotu."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "LUMICO Sentinel on jo määritetty."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active": {
+        "name": "Aktiiviset",
+        "state_attributes": {
+          "top_severity": {
+            "name": "Korkein prioriteetti",
+            "state": {
+              "alarm": "Korkea",
+              "warning": "Keskitaso",
+              "info": "Matala",
+              "reminder": "Muistutus"
+            }
+          },
+          "unacknowledged": {
+            "name": "Kuittaamattomat"
+          },
+          "ongoing": {
+            "name": "Käynnissä olevat"
+          },
+          "unacknowledged_alarms": {
+            "name": "Kuittaamattomat hälytykset"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "LUMICO Sentineliä ei ole ladattu."
+    },
+    "not_found": {
+      "message": "Tapahtumaa ei löytynyt ({detail})."
+    },
+    "already_open": {
+      "message": "Tälle avaimelle on jo aktiivinen tapahtuma ({detail})."
+    },
+    "db_closed": {
+      "message": "Tapahtumatietokanta on suljettu."
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "info": "Tiedote (matala)",
+        "warning": "Varoitus (keskitaso)",
+        "alarm": "Hälytys (korkea)",
+        "reminder": "Muistutus (alin)"
+      }
+    },
+    "type": {
+      "options": {
+        "safety": "Turvallisuus",
+        "detection": "Anturin tila",
+        "offline": "Yhteys",
+        "battery": "Akku",
+        "maintenance": "Huolto",
+        "custom": "Mukautettu"
+      }
+    }
+  },
+  "services": {
+    "raise": {
+      "name": "Ilmoita tapahtuma",
+      "description": "Lisää tapahtuman Sentinel-luetteloon. Saman avaimen uudelleenilmoitus kasvattaa laskuria ×N.",
+      "fields": {
+        "key": {
+          "name": "Avain",
+          "description": "Lähteen yksilöllinen tunniste (kaksoiskappaleiden poisto)."
+        },
+        "severity": {
+          "name": "Vakavuus",
+          "description": "Tapahtuman prioriteetti."
+        },
+        "type": {
+          "name": "Tyyppi",
+          "description": "Tapahtuman laji (vaikuttaa järjestykseen saman prioriteetin sisällä)."
+        },
+        "title": {
+          "name": "Otsikko",
+          "description": "Teksti tai kielikoodien ja tekstien vastaavuus (esim. en, pl)."
+        },
+        "message": {
+          "name": "Viesti",
+          "description": "Teksti tai kielikoodien ja tekstien vastaavuus (esim. en, pl)."
+        },
+        "icon": {
+          "name": "Kuvake",
+          "description": "MDI-kuvake."
+        },
+        "source": {
+          "name": "Lähde-entiteetti",
+          "description": "Entiteetti, jota tapahtuma koskee."
+        },
+        "tap_action": {
+          "name": "Napautustoiminto",
+          "description": "Esim. navigate tai more-info."
+        },
+        "msg_key": {
+          "name": "Viestiavain",
+          "description": "Käännösavain (tekstin sijaan)."
+        },
+        "params": {
+          "name": "Parametrit",
+          "description": "Viestin parametrit."
+        },
+        "image": {
+          "name": "Kuva",
+          "description": "Kohteen kuvan polku, esim. /local/lumico_sentinel/filter.jpg."
+        },
+        "no_ack": {
+          "name": "Ei vaadi kuittausta",
+          "description": "Tiedottava tapahtuma: näkyy niin kauan kuin se kestää ja katoaa jäljettömiin päättyessään."
+        }
+      }
+    },
+    "clear": {
+      "name": "Päätä tapahtuma",
+      "description": "Merkitsee tapahtuman päättyneeksi. Kuittaamattomat tapahtumat pysyvät luettelossa kuittaukseen asti.",
+      "fields": {
+        "key": {
+          "name": "Avain",
+          "description": "Tapahtuman avain."
+        }
+      }
+    },
+    "ack": {
+      "name": "Kuittaa",
+      "description": "Kuittaa tapahtuman (avaimella tai tunnisteella).",
+      "fields": {
+        "key": {
+          "name": "Avain",
+          "description": "Tapahtuman avain."
+        },
+        "event_id": {
+          "name": "ID",
+          "description": "Tapahtuman tunniste."
+        }
+      }
+    },
+    "unack": {
+      "name": "Palauta aktiiviseksi",
+      "description": "Poistaa kuittauksen; tapahtuma palaa aktiivisten luetteloon.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Tapahtuman tunniste."
+        }
+      }
+    }
+  }
+}
