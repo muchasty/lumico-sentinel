@@ -4,6 +4,26 @@ A central supervision and notification hub for Home Assistant. Sentinel watches 
 
 > Status: beta (0.10.x). Used daily on a production installation. Feedback welcome.
 
+<p align="center">
+  <img src="docs/images/list-card.png" alt="Event list card" width="380">
+  &nbsp;
+  <img src="docs/images/widget-card.png" alt="Widget card with expanded list" width="380">
+</p>
+
+## Screenshots
+
+The sidebar panel "Sentinel", which holds active events, supervised items, notifications and appearance settings:
+
+![Sentinel panel: events and supervised items](docs/images/panel-events-items.png)
+
+![Sentinel panel: notifications and settings](docs/images/panel-notifications-settings.png)
+
+| Acknowledge with a slider | Pick what to supervise | Edit a supervised item |
+|:---:|:---:|:---:|
+| <img src="docs/images/acknowledge.png" alt="Acknowledge dialog" width="260"> | <img src="docs/images/item-types.png" alt="Item types" width="260"> | <img src="docs/images/item-editor.png" alt="Item editor" width="260"> |
+
+*Screenshots show a demo configuration with fictional devices.*
+
 ## Features
 
 - **One event list.** Events carry four severities: `alarm`, `warning`, `info` and `reminder`. Acknowledgement happens in the browser or the app, with a slide-to-confirm control. Every event is kept in a local SQLite archive.
