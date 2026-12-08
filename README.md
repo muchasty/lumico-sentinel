@@ -41,7 +41,7 @@ The sidebar panel "Sentinel", which holds active events, supervised items, notif
   - a daily HTML digest of open events.
 
   Each mobile device can be muted in the panel.
-- **"No acknowledgement needed"** items clear automatically when the condition ends.
+- **"No acknowledgement needed"** items clear automatically when the condition ends. You can also hide one by hand: tap it and use the slider in the dialog. A hidden event comes back if it is raised again.
 - **Admin sidebar panel "Sentinel"** with sections for active events, supervision items, notifications and appearance.
 - **Lovelace cards:**
   - `custom:lumico-sentinel-list-card`: the full event list and archive.

@@ -7,7 +7,10 @@ and are called by the integration in the executor
 Terms:
 - "open" event     = active (cleared_at IS NULL) OR unacknowledged
   (acked_at IS NULL) -> shown on the active list,
-- "archived" event = cleared and acknowledged.
+- "archived" event = cleared and acknowledged,
+- "hidden" event   = a no_ack event the user acknowledged while it is still
+  active: open, but left off the active list and the summary. It is deleted
+  when it clears, and a new raise shows it again.
 There is at most one open event per `key`.
 """
 
@@ -21,6 +24,9 @@ from typing import Any
 SCHEMA_VERSION = 2
 
 _OPEN = "(cleared_at IS NULL OR acked_at IS NULL)"
+# no_ack event acknowledged ("hidden") by the user while still active
+_HIDDEN = "(no_ack = 1 AND acked_at IS NOT NULL)"
+_VISIBLE = f"({_OPEN} AND NOT {_HIDDEN})"
 
 _SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS meta (
@@ -198,8 +204,10 @@ class EventStore:
                 event_id = row["id"]
                 kind = "repeat" if row["cleared_at"] is None else "reraise"
                 sets = ", ".join(f"{c} = ?" for c in fields)
+                # A hidden no_ack event comes back on the list when it is raised again.
+                unhide = ", acked_at = NULL" if row["no_ack"] and row["acked_at"] is not None else ""
                 self._db.execute(
-                    f"UPDATE events SET {sets}, last_at = ?, cleared_at = NULL, "
+                    f"UPDATE events SET {sets}, last_at = ?, cleared_at = NULL{unhide}, "
                     "count = count + 1 WHERE id = ?",
                     [*fields.values(), now, event_id],
                 )
@@ -287,7 +295,7 @@ class EventStore:
 
     def list_open(self) -> list[dict[str, Any]]:
         with self._lock:
-            cur = self._db.execute(f"SELECT * FROM events WHERE {_OPEN} {_ORDER_ACTIVE}")
+            cur = self._db.execute(f"SELECT * FROM events WHERE {_VISIBLE} {_ORDER_ACTIVE}")
             return [self._row(r) for r in cur.fetchall()]
 
     def list_archive(self, offset: int = 0, limit: int = 50) -> tuple[list[dict[str, Any]], int]:
@@ -318,7 +326,7 @@ class EventStore:
         """Summary for sensor.lumico_sentinel_active."""
         with self._lock:
             rows = self._db.execute(
-                f"SELECT severity, acked_at, cleared_at, no_ack FROM events WHERE {_OPEN}"
+                f"SELECT severity, acked_at, cleared_at, no_ack FROM events WHERE {_VISIBLE}"
             ).fetchall()
         open_count = len(rows)
         unacked = [r for r in rows if r["acked_at"] is None and not r["no_ack"]]
