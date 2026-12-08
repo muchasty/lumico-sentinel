@@ -361,3 +361,34 @@ async def test_offline_count_unknown(hass: HomeAssistant, hass_ws_client, freeze
     hass.states.async_set("sensor.inv", "18.2", {"friendly_name": "Falownik"})
     await hass.async_block_till_done()
     assert (await _active(ws))[0]["cleared_at"] is not None
+
+
+async def test_no_ack_hide_by_hand(hass: HomeAssistant, hass_ws_client):
+    """An acknowledged no_ack event is hidden while active, deleted on clear,
+    and shown again when raised again before it clears."""
+    await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await _ws(ws, {"type": f"{DOMAIN}/items/save", "item": {"type": "automation", "name": "Pump soon",
+        "severity": "info", "no_ack": True, "config": {"key": "pump_soon"}}})
+    await hass.services.async_call(DOMAIN, "raise", {"key": "pump_soon"}, blocking=True)
+    act = await _active(ws)
+    assert len(act) == 1 and act[0]["no_ack"] is True
+    m = await _ws(ws, {"type": f"{DOMAIN}/ack", "event_id": act[0]["id"]})
+    assert m["success"], m
+    assert await _active(ws) == []
+    st = hass.states.get("sensor.lumico_sentinel_active")
+    assert st.attributes["unacknowledged"] == 0
+    # raised again while hidden (the clear never came): back on the list
+    await hass.services.async_call(DOMAIN, "raise", {"key": "pump_soon"}, blocking=True)
+    act = await _active(ws)
+    assert len(act) == 1 and act[0]["acked"] is False and act[0]["count"] == 2
+    # hide again, then clear: gone without a trace
+    await _ws(ws, {"type": f"{DOMAIN}/ack", "event_id": act[0]["id"]})
+    await hass.services.async_call(DOMAIN, "clear", {"key": "pump_soon"}, blocking=True)
+    assert await _active(ws) == []
+    m = await _ws(ws, {"type": f"{DOMAIN}/list", "archive": True})
+    assert m["result"]["archive_total"] == 0
+    # next raise is a fresh event
+    await hass.services.async_call(DOMAIN, "raise", {"key": "pump_soon"}, blocking=True)
+    act = await _active(ws)
+    assert len(act) == 1 and act[0]["count"] == 1

@@ -45,9 +45,12 @@ const I18N = {
     go_to_list: "Go to list",
     slide_ack: "slide to acknowledge",
     slide_done: "slide to mark as done",
+    slide_hide: "slide to hide",
     slide_aria: "Slide to confirm",
     done_ack: "Acknowledged",
     done_maint: "Done",
+    done_hide: "Hidden",
+    open_btn: "Open",
     cancel: "Cancel",
     back_s: "Back to list · {s} s",
     close: "Close",
@@ -255,7 +258,7 @@ const I18N = {
     m_maintenance_due: "due {due}",
     k_err: "Could not save: {msg}",
     k_no_ack: "No acknowledgement needed",
-    k_no_ack_d: "Shown while the state lasts, disappears without a trace when it ends.",
+    k_no_ack_d: "Shown while the state lasts, disappears without a trace when it ends. You can also hide it by hand; it comes back if it occurs again.",
     k_now: "Now: {s}",
     p_no_ack: "no acknowledgement",
   },
@@ -282,9 +285,12 @@ const I18N = {
     go_to_list: "Przejdź do listy",
     slide_ack: "przesuń, aby przyjąć do wiadomości",
     slide_done: "przesuń, aby oznaczyć jako wykonane",
+    slide_hide: "przesuń, aby ukryć",
     slide_aria: "Przesuń, aby potwierdzić",
     done_ack: "Przyjęto",
     done_maint: "Wykonano",
+    done_hide: "Ukryto",
+    open_btn: "Otwórz",
     cancel: "Anuluj",
     back_s: "Wróć do listy · {s} s",
     close: "Zamknij",
@@ -492,7 +498,7 @@ const I18N = {
     m_maintenance_due: "termin {due}",
     k_err: "Nie udało się zapisać: {msg}",
     k_no_ack: "Nie wymaga potwierdzenia",
-    k_no_ack_d: "Widoczne, dopóki trwa stan; po ustąpieniu znika bez śladu.",
+    k_no_ack_d: "Widoczne, dopóki trwa stan; po ustąpieniu znika bez śladu. Można je też ukryć ręcznie; wróci, jeśli wystąpi ponownie.",
     k_now: "Teraz: {s}",
     p_no_ack: "bez potwierdzania",
   },
@@ -739,6 +745,13 @@ function navigate(path) {
   history.pushState(null, "", path);
   fire(window, "location-changed", { replace: false });
 }
+/** True when the event has a tap action that runTapAction can perform. */
+function hasTapAction(ev) {
+  const a = ev.tap_action || (ev.source ? { action: "more-info" } : null);
+  if (!a || a.action === "none") return false;
+  if (a.action === "more-info") return !!(a.entity || a.entity_id || ev.source);
+  return (a.action === "navigate" && !!a.navigation_path) || (a.action === "url" && !!a.url_path);
+}
 function runTapAction(node, ev) {
   const a = ev.tap_action || (ev.source ? { action: "more-info" } : null);
   if (!a || a.action === "none") return false;
@@ -912,12 +925,16 @@ function headHtml(hass, api, ev, sub, tileColor, withPhoto) {
     <div class="rule" style="background: ${t.rule}">${withPhoto ? `<figure style="border: 4px solid ${t.rule}; background: ${t.track}"><img src="${esc(ev.image)}" alt=""></figure>` : ""}</div>`;
 }
 
-/** Confirm (acknowledge) — mockup Potwierdzenie. ack is sent when the window closes. */
-function openConfirm(hass, ev) {
+/** Confirm (acknowledge) — mockup Potwierdzenie. ack is sent when the window closes.
+ *  For a no_ack event the slider hides it instead (ack = hidden while active), and
+ *  `node` (the card) lets the dialog run the event's tap action from an "Open" button. */
+function openConfirm(hass, ev, node) {
   return openDialog(hass, (api) => {
     const { t, root, store } = api;
     const withPhoto = !!ev.image;
     const maint = ev.type === "maintenance";
+    const hide = !!ev.no_ack;
+    const canOpen = hide && node && hasTapAction(ev);
     const msg = eventMessage(hass, ev);
     const sub = [tr(hass, `t_${ev.type}`), shortTime(hass, ev.last_at)].filter(Boolean).join(" · ");
     const lines = [
@@ -941,10 +958,14 @@ function openConfirm(hass, ev) {
               </svg>
               <button aria-label="${esc(tr(hass, "undo"))}" style="background: ${t.alarm}; color: ${t.card}">${svg("undo", 20, 2.4)}</button>
             </div>
-            <button class="pillbtn close" style="background: ${t.pill}; color: ${t.text}">${esc(tr(hass, ev.acked ? "close" : "cancel"))}</button>
+            <div style="display: flex; gap: 8px">
+              ${canOpen ? `<button class="pillbtn go" style="background: ${t.pill}; color: ${t.text}">${esc(tr(hass, "open_btn"))}</button>` : ""}
+              <button class="pillbtn close" style="background: ${t.pill}; color: ${t.text}">${esc(tr(hass, ev.acked ? "close" : "cancel"))}</button>
+            </div>
           </div>
         </section>
       </div>`;
+    root.querySelector(".go")?.addEventListener("click", () => { api.close(); runTapAction(node, ev); });
     const slider = root.querySelector("lumico-sentinel-slide-confirm");
     const undoBox = root.querySelector(".undo");
     const prog = root.querySelector(".prog");
@@ -960,8 +981,8 @@ function openConfirm(hass, ev) {
     api.dismiss = () => (done ? commit() : api.close());
     closeBtn.addEventListener("click", () => api.dismiss());
     if (!slider) return;
-    slider.label = tr(hass, maint ? "slide_done" : "slide_ack");
-    slider.doneLabel = tr(hass, maint ? "done_maint" : "done_ack");
+    slider.label = tr(hass, hide ? "slide_hide" : maint ? "slide_done" : "slide_ack");
+    slider.doneLabel = tr(hass, hide ? "done_hide" : maint ? "done_maint" : "done_ack");
     const tick = () => {
       const left = deadline - Date.now();
       if (left <= 0) { commit(); return; }
@@ -1190,7 +1211,8 @@ class LumicoSentinelListCard extends SentinelCardBase {
       const ev = evs.find((x) => x.id === Number(r.dataset.id));
       if (!ev) return;
       if (e.target.closest(".ack")) { openConfirm(hass, ev); return; }
-      if (!runTapAction(this, ev) && !ev.no_ack) openConfirm(hass, ev);
+      if (ev.no_ack) { openConfirm(hass, ev, this); return; }
+      if (!runTapAction(this, ev)) openConfirm(hass, ev);
     }));
     root.querySelectorAll(".arow").forEach((r) => r.addEventListener("click", () => {
       const ev = this._archive.find((x) => x.id === Number(r.dataset.id));
@@ -1300,8 +1322,7 @@ class LumicoSentinelWidgetCard extends SentinelCardBase {
     root.querySelectorAll(".mini").forEach((m) => m.addEventListener("click", () => {
       const ev = evs.find((x) => x.id === Number(m.dataset.id));
       if (!ev) return;
-      if (ev.no_ack) { runTapAction(this, ev); return; }
-      openConfirm(hass, ev);
+      openConfirm(hass, ev, this);
     }));
     root.querySelector(".golist")?.addEventListener("click", (e) => { e.preventDefault(); navigate(listPath); });
   }
