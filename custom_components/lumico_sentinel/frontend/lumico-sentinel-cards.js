@@ -6,7 +6,7 @@
  * Loaded automatically by the lumico_sentinel integration (no manual resource).
  */
 
-const VERSION = "0.12.0";
+const VERSION = "0.12.1";
 const WS = "lumico_sentinel";
 /* Sirens always stop on their own (no "until acknowledged"): 10–180 s, same limits as const.py */
 const SIREN_MIN = 10, SIREN_MAX = 180, SIREN_DEFAULT = 180;
@@ -42,6 +42,8 @@ const I18N = {
     sirens_off_all: "Silence all sirens",
     sirens_off_busy: "Silencing sirens…",
     sirens_off_failed: "Could not silence the sirens. Try again.",
+    sirens_off_done: "Sent to sirens: {n}",
+    sirens_off_none: "No sirens in Home Assistant",
     sirens_off_hint: "Turns off every siren in Home Assistant and repeats it for 2 minutes. Events stay on the list.",
     all_good: "All good",
     all_acked: "All acknowledged",
@@ -288,6 +290,8 @@ const I18N = {
     sirens_off_all: "Wyłącz wszystkie syreny",
     sirens_off_busy: "Wyłączam syreny…",
     sirens_off_failed: "Nie udało się wyłączyć syren. Spróbuj ponownie.",
+    sirens_off_done: "Wysłano do syren: {n}",
+    sirens_off_none: "Brak syren w Home Assistant",
     sirens_off_hint: "Wyłącza wszystkie syreny w Home Assistant i ponawia to przez 2 minuty. Zdarzenia zostają na liście.",
     all_good: "Wszystko w porządku",
     all_acked: "Wszystko potwierdzone",
@@ -832,19 +836,28 @@ function sirenBtnHtml(hass, t, { always = false, style = "" } = {}) {
   return `<button class="ls-sirens-off" style="min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: ${FONT}; font-size: 15px; font-weight: 650; cursor: pointer; background: ${hot ? t.alarm : t.pill}; color: ${hot ? "#FFFFFF" : t.text}; ${style}">
     <ha-icon icon="mdi:volume-off" style="--mdc-icon-size: 20px"></ha-icon><span>${esc(label)}</span></button>`;
 }
+const SIREN_RESULT_MS = 4000;  // how long the button shows the result before its label returns
 function bindSirenBtns(root, hass) {
   root.querySelectorAll(".ls-sirens-off").forEach((b) => b.addEventListener("click", async (e) => {
     e.stopPropagation();
     const span = b.querySelector("span");
+    const label = span.textContent;
     b.disabled = true;
     span.textContent = tr(hass, "sirens_off_busy");
     try {
-      await hass.connection.sendMessagePromise({ type: `${WS}/sirens/off` });
+      // Sentinel answers at once (it does not wait for the sirens); 10 s only guards a lost connection.
+      const res = await Promise.race([
+        hass.connection.sendMessagePromise({ type: `${WS}/sirens/off` }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 10000)),
+      ]);
+      const n = (res?.sirens || []).length;
+      span.textContent = n ? tr(hass, "sirens_off_done", { n }) : tr(hass, "sirens_off_none");
     } catch (err) {
       console.error("LUMICO Sentinel: silencing sirens failed", err);
       span.textContent = tr(hass, "sirens_off_failed");
     }
-    b.disabled = false;
+    // The cards re-render when the sirens go quiet; the panel does not, so the label is restored here.
+    setTimeout(() => { if (b.isConnected) { span.textContent = label; b.disabled = false; } }, SIREN_RESULT_MS);
   }));
 }
 
