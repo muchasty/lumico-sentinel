@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import uuid
 from typing import Any
+from urllib.parse import urlparse
 
 import voluptuous as vol
 
@@ -23,10 +24,46 @@ STORAGE_VERSION = 1
 ITEM_TYPES = ("battery", "offline", "safety", "detection", "maintenance", "automation")
 SAFETY_CLASSES = ("moisture", "smoke", "gas", "carbon_monoxide")
 
+def _no_control_chars(value: str) -> str:
+    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in value):
+        raise vol.Invalid("control characters are not allowed")
+    return value
+
+
+def relative_path(value: Any) -> str:
+    """A path inside Home Assistant: starts with "/", never "//" or "/\\" (another host)."""
+    value = _no_control_chars(cv.string(value).strip())
+    if not value.startswith("/") or value[1:2] in ("/", "\\"):
+        raise vol.Invalid("must be a relative path starting with /")
+    return value
+
+
+def safe_url(value: Any) -> str:
+    """A link the cards may open: a relative path, http:// or https:// only."""
+    value = _no_control_chars(cv.string(value).strip())
+    if value.startswith("/"):
+        return relative_path(value)
+    parsed = urlparse(value)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise vol.Invalid("only relative, http:// and https:// URLs are allowed")
+    return value
+
+
 TAP_ACTION = vol.Schema(
     {
         vol.Required("action"): vol.In(("more-info", "navigate", "none")),
-        vol.Optional("navigation_path"): cv.string,
+        vol.Optional("navigation_path"): relative_path,
+    }
+)
+
+# tap_action accepted by the raise service (open to non-admin users)
+EVENT_TAP_ACTION = vol.Schema(
+    {
+        vol.Required("action"): vol.In(("more-info", "navigate", "url", "none")),
+        vol.Optional("entity"): cv.entity_id,
+        vol.Optional("entity_id"): cv.entity_id,
+        vol.Optional("navigation_path"): relative_path,
+        vol.Optional("url_path"): safe_url,
     }
 )
 

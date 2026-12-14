@@ -8,14 +8,14 @@ from .const import DOMAIN
 
 
 async def async_pre_backup(hass: HomeAssistant) -> None:
-    """Before a backup: pause writes and checkpoint the WAL."""
+    """Before a backup: freeze the main database file (writes continue in the WAL)."""
     manager = hass.data.get(DOMAIN)
     if manager is not None:
         await manager.async_pre_backup()
 
 
 async def async_post_backup(hass: HomeAssistant) -> None:
-    """After a backup: resume writes."""
+    """After a backup: turn automatic WAL checkpoints back on."""
     manager = hass.data.get(DOMAIN)
     if manager is not None:
         await manager.async_post_backup()

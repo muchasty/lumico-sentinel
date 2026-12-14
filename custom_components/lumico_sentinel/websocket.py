@@ -15,7 +15,15 @@ from homeassistant.helpers.dispatcher import (
     async_dispatcher_send,
 )
 
-from .const import DEFAULT_OPTIONS, DOMAIN, SIGNAL_CONFIG_CHANGED, SIGNAL_EVENT_CHANGED
+from .const import (
+    DEFAULT_OPTIONS,
+    DOMAIN,
+    SIGNAL_CONFIG_CHANGED,
+    SIGNAL_EVENT_CHANGED,
+    SIREN_SECONDS_DEFAULT,
+    SIREN_SECONDS_MAX,
+    SIREN_SECONDS_MIN,
+)
 from .items import ITEM_SCHEMA
 from .store import SentinelError
 from .watchers import WATCHERS
@@ -159,7 +167,9 @@ OPTION_SCHEMA = vol.Schema(
                     vol.Optional("critical", default=False): bool,
                     vol.Optional("email", default=False): bool,
                     vol.Optional("sirens", default=list): [cv.entity_id],
-                    vol.Optional("siren_seconds", default=60): vol.All(vol.Coerce(int), vol.Range(min=0, max=3600)),
+                    vol.Optional("siren_seconds", default=SIREN_SECONDS_DEFAULT): vol.All(
+                        vol.Coerce(int), vol.Clamp(min=SIREN_SECONDS_MIN, max=SIREN_SECONDS_MAX)
+                    ),
                 }
             )
         },
@@ -216,7 +226,7 @@ def _automations_using(hass, key: str) -> list[dict[str, Any]]:
     return found
 
 
-def _item_view(manager, item):
+async def _item_view(manager, item):
     w_cls = WATCHERS.get(item["type"])
     matched = None
     if w_cls is not None and item["type"] != "maintenance":
@@ -231,7 +241,7 @@ def _item_view(manager, item):
         return {**item, "matched": None, "supervised": True,
                 "active_events": 1 if key in manager.active_keys else 0,
                 "automations": _automations_using(manager.hass, key),
-                "last_at": manager.store.last_raised(key)}
+                "last_at": await manager.hass.async_add_executor_job(manager.store.last_raised, key)}
     return {**item, "matched": matched, "active_events": active,
             "supervised": item["type"] in WATCHERS,
             "next_due": rt.get("next_due"), "last_done": rt.get("last_done")}
@@ -245,7 +255,7 @@ async def ws_items_list(hass, connection, msg) -> None:
         return
     manager = _manager(hass)
     connection.send_result(
-        msg["id"], {"items": [_item_view(manager, i) for i in manager.items.as_list()]}
+        msg["id"], {"items": [await _item_view(manager, i) for i in manager.items.as_list()]}
     )
 
 
@@ -263,7 +273,7 @@ async def ws_items_save(hass, connection, msg) -> None:
     except vol.Invalid as err:
         connection.send_error(msg["id"], "invalid_item", str(err))
         return
-    connection.send_result(msg["id"], {"item": _item_view(manager, item)})
+    connection.send_result(msg["id"], {"item": await _item_view(manager, item)})
 
 
 @websocket_api.websocket_command(

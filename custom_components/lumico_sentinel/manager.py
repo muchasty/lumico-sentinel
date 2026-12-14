@@ -48,7 +48,7 @@ class SentinelManager:
         self._unsubs: list[Callable[[], None]] = []
         self._watch_unsubs: list[Callable[[], None]] = []
         self._running = False
-        self._backup_held = False
+        self._backup_active = False
 
     # ------------------------------------------------------------ start time
     @property
@@ -157,9 +157,7 @@ class SentinelManager:
         self.watchers = []
         while self._unsubs:
             self._unsubs.pop()()
-        if self._backup_held:
-            self.write_lock.release()
-            self._backup_held = False
+        self._backup_active = False
         await self.hass.async_add_executor_job(self.store.close)
 
     # ------------------------------------------------------------ helpers
@@ -273,20 +271,29 @@ class SentinelManager:
 
     # ------------------------------------------------------------ backup
     async def async_pre_backup(self) -> None:
-        """Pauses writes and checkpoints the WAL so the backup is consistent."""
-        if self._backup_held:
+        """Freezes the main database file for the backup (see EventStore.begin_backup).
+
+        The write lock is held only while the WAL is checkpointed, not for the
+        whole backup, so events raised during a backup are stored and notified
+        (push, sirens) right away.
+        """
+        if self._backup_active:
             return
-        await self.write_lock.acquire()
-        self._backup_held = True
         try:
-            await self.hass.async_add_executor_job(self.store.checkpoint)
+            async with self.write_lock:
+                await self.hass.async_add_executor_job(self.store.begin_backup)
+            self._backup_active = True
         except Exception:  # noqa: BLE001
-            _LOGGER.exception("WAL checkpoint before backup failed")
+            _LOGGER.exception("Preparing the database for the backup failed")
 
     async def async_post_backup(self) -> None:
-        if self._backup_held:
-            self._backup_held = False
-            self.write_lock.release()
+        if not self._backup_active:
+            return
+        self._backup_active = False
+        try:
+            await self.hass.async_add_executor_job(self.store.end_backup)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Resuming automatic WAL checkpoints after the backup failed")
 
     # ------------------------------------------------------------ retention
     async def _purge(self, _now=None) -> None:
