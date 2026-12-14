@@ -22,6 +22,7 @@ import threading
 from typing import Any
 
 SCHEMA_VERSION = 2
+WAL_AUTOCHECKPOINT = 1000  # SQLite default (pages)
 
 _OPEN = "(cleared_at IS NULL OR acked_at IS NULL)"
 # no_ack event acknowledged ("hidden") by the user while still active
@@ -123,10 +124,25 @@ class EventStore:
                 self._conn.close()
                 self._conn = None
 
-    def checkpoint(self) -> None:
-        """Moves the WAL into the main file (before a backup)."""
+    def begin_backup(self) -> None:
+        """Freezes the main database file for the duration of a backup.
+
+        Moves the WAL into the main file, then turns automatic checkpoints
+        off. Until end_backup() new writes only append to the -wal file, so
+        the main file the backup copies does not change. A -wal file copied
+        in the middle of a write is safe: on restore SQLite keeps only the
+        frames up to the last complete commit (frames carry checksums).
+        Writes (and notifications) are not paused.
+        """
         with self._lock:
+            self._db.execute("PRAGMA wal_autocheckpoint=0")
             self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+    def end_backup(self) -> None:
+        """Turns automatic checkpoints back on after a backup."""
+        with self._lock:
+            if self._conn is not None:
+                self._conn.execute(f"PRAGMA wal_autocheckpoint={WAL_AUTOCHECKPOINT}")
 
     @property
     def _db(self) -> sqlite3.Connection:

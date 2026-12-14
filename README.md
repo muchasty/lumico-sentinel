@@ -37,7 +37,7 @@ The sidebar panel "Sentinel", which holds active events, supervised items, notif
 - **Notification channels per item:**
   - mobile push, with critical alerts on Android and iOS;
   - email via the `email_notifier` custom integration;
-  - sirens;
+  - sirens, for 10 to 180 seconds. They always stop on their own, and earlier when the event is acknowledged or cleared;
   - a daily HTML digest of open events.
 
   Each mobile device can be muted in the panel.
@@ -87,6 +87,8 @@ data:
 ```
 
 If you create an item of type **automation** with the same key in the panel, its name, icon, severity and channels are used. Otherwise the event is created on the fly.
+
+An optional `tap_action` sets what a tap on the event does: `more-info` (with `entity`), `navigate` (with a `navigation_path` starting with `/`), `url` (with a `url_path` that is a relative path, `http://` or `https://`) or `none`.
 
 Other services: `lumico_sentinel.ack` and `lumico_sentinel.unack`.
 

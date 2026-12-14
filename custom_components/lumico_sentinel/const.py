@@ -28,6 +28,13 @@ TYPE_RANK = {
 
 DEFAULT_RETENTION_DAYS = 730  # 2 years of archive
 
+# Sirens always stop on their own: continuous sounding is not allowed
+# (common limit for alarm sirens is 3 minutes). Acknowledging or clearing
+# the event stops them earlier.
+SIREN_SECONDS_MIN = 10
+SIREN_SECONDS_MAX = 180
+SIREN_SECONDS_DEFAULT = 180
+
 # Default global appearance options (shared by all cards)
 DEFAULT_OPTIONS = {
     "color_alarm": "#FA3C3C",

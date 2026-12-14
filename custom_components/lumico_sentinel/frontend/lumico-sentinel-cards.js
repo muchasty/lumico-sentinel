@@ -6,8 +6,14 @@
  * Loaded automatically by the lumico_sentinel integration (no manual resource).
  */
 
-const VERSION = "0.10.1";
+const VERSION = "0.11.1";
 const WS = "lumico_sentinel";
+/* Sirens always stop on their own (no "until acknowledged"): 10–180 s, same limits as const.py */
+const SIREN_MIN = 10, SIREN_MAX = 180, SIREN_DEFAULT = 180;
+const clampSiren = (v) => {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.min(SIREN_MAX, Math.max(SIREN_MIN, n)) : SIREN_DEFAULT;
+};
 const BASE_URL = new URL(".", import.meta.url).href;
 
 /* ------------------------------------------------------------------ font */
@@ -119,7 +125,7 @@ const I18N = {
     n_critical: "Priority (sound when silenced)",
     n_email: "E-mail",
     n_siren: "Siren",
-    n_siren_s: "Siren for (s, 0 = until acknowledged)",
+    n_siren_s: "Siren for (s, 10–180)",
     n_test: "Send test",
     n_test_done: "Sent to: {list}",
     n_test_none: "nobody (no device or e-mail selected)",
@@ -359,7 +365,7 @@ const I18N = {
     n_critical: "Priorytetowe (dźwięk mimo wyciszenia)",
     n_email: "E-mail",
     n_siren: "Syrena",
-    n_siren_s: "Syrena przez (s, 0 = do potwierdzenia)",
+    n_siren_s: "Syrena przez (s, 10–180)",
     n_test: "Wyślij test",
     n_test_done: "Wysłano do: {list}",
     n_test_none: "nikogo (nie wybrano urządzeń ani e-maila)",
@@ -745,12 +751,31 @@ function navigate(path) {
   history.pushState(null, "", path);
   fire(window, "location-changed", { replace: false });
 }
+/** Relative path inside HA ("/..." but not "//" or "/\\", which point to another host). */
+function safePath(p) {
+  if (typeof p !== "string") return null;
+  const v = p.trim();
+  if (!v.startsWith("/") || v[1] === "/" || v[1] === "\\" || /[\u0000-\u001f\u007f]/.test(v)) return null;
+  return v;
+}
+/** Link an event may open: relative path, http: or https: only (stored events are not trusted). */
+function safeUrl(u) {
+  if (typeof u !== "string") return null;
+  const v = u.trim();
+  if (v.startsWith("/")) return safePath(v);
+  try {
+    const url = new URL(v);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch (_e) {
+    return null;
+  }
+}
 /** True when the event has a tap action that runTapAction can perform. */
 function hasTapAction(ev) {
   const a = ev.tap_action || (ev.source ? { action: "more-info" } : null);
   if (!a || a.action === "none") return false;
   if (a.action === "more-info") return !!(a.entity || a.entity_id || ev.source);
-  return (a.action === "navigate" && !!a.navigation_path) || (a.action === "url" && !!a.url_path);
+  return (a.action === "navigate" && !!safePath(a.navigation_path)) || (a.action === "url" && !!safeUrl(a.url_path));
 }
 function runTapAction(node, ev) {
   const a = ev.tap_action || (ev.source ? { action: "more-info" } : null);
@@ -761,8 +786,18 @@ function runTapAction(node, ev) {
     fire(node, "hass-more-info", { entityId });
     return true;
   }
-  if (a.action === "navigate" && a.navigation_path) { navigate(a.navigation_path); return true; }
-  if (a.action === "url" && a.url_path) { window.open(a.url_path, "_blank", "noopener"); return true; }
+  if (a.action === "navigate") {
+    const path = safePath(a.navigation_path);
+    if (!path) return false;
+    navigate(path);
+    return true;
+  }
+  if (a.action === "url") {
+    const url = safeUrl(a.url_path);
+    if (!url) return false;
+    window.open(url, "_blank", "noopener,noreferrer");
+    return true;
+  }
   return false;
 }
 
@@ -1705,7 +1740,7 @@ class LumicoSentinelPanel extends HTMLElement {
   }
   _rule(sev) {
     const r = this._ntf.notify[sev] || {};
-    this._ntf.notify[sev] = { push: [], critical: false, email: false, sirens: [], siren_seconds: 60, ...r };
+    this._ntf.notify[sev] = { push: [], critical: false, email: false, sirens: [], siren_seconds: SIREN_DEFAULT, ...r };
     return this._ntf.notify[sev];
   }
   _notifyHtml(t, sec) {
@@ -1747,7 +1782,7 @@ class LumicoSentinelPanel extends HTMLElement {
           ${sv === "alarm" || sv === "warning" ? sirens.map((e) => chip("n-siren", `data-sev="${sv}" data-e="${e}"`, r.sirens.includes(e), `${T("n_siren")}: ${this._hass.states[e]?.attributes?.friendly_name || e}`)).join("") : ""}
         </div>
         ${(sv === "alarm" || sv === "warning") && r.sirens.length ? `<label style="display: flex; align-items: center; gap: 8px; padding-left: 20px; font-size: 13px; color: ${t.sub}">${esc(T("n_siren_s"))}
-          <input class="n-sirs" data-sev="${sv}" type="number" min="0" max="3600" value="${r.siren_seconds}" style="width: 80px; height: 34px; padding: 0 10px; border: 0; border-radius: 9px; font-size: 13px; background: ${t.field}; color: ${t.text}"></label>` : ""}
+          <input class="n-sirs" data-sev="${sv}" type="number" min="${SIREN_MIN}" max="${SIREN_MAX}" value="${clampSiren(r.siren_seconds)}" style="width: 80px; height: 34px; padding: 0 10px; border: 0; border-radius: 9px; font-size: 13px; background: ${t.field}; color: ${t.text}"></label>` : ""}
         <span class="n-res" data-sev="${sv}" style="padding-left: 20px; font-size: 12px; color: ${t.sub}"></span>
       </div>`;
     };
@@ -1800,7 +1835,7 @@ class LumicoSentinelPanel extends HTMLElement {
       const r = this._rule(b.dataset.sev); r.sirens = toggle(r.sirens, b.dataset.e); this._saveNtf();
     }));
     root.querySelectorAll(".n-sirs").forEach((i) => i.addEventListener("change", () => {
-      this._rule(i.dataset.sev).siren_seconds = Math.max(0, parseInt(i.value, 10) || 0); this._saveNtf();
+      const v = clampSiren(i.value); i.value = v; this._rule(i.dataset.sev).siren_seconds = v; this._saveNtf();
     }));
     root.querySelectorAll(".n-test").forEach((b) => b.addEventListener("click", async () => {
       const out = root.querySelector(`.n-res[data-sev="${b.dataset.sev}"]`);

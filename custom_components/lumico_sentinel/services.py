@@ -14,6 +14,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN, SEVERITIES, TYPES
+from .items import EVENT_TAP_ACTION
 from .store import SentinelError
 
 TEXT = vol.Any(cv.string, {cv.string: cv.string})  # text or {en: .., pl: ..}
@@ -30,7 +31,7 @@ RAISE_SCHEMA = vol.Schema(
         vol.Optional("icon"): cv.icon,
         vol.Optional("image"): cv.string,
         vol.Optional("source"): cv.entity_id,
-        vol.Optional("tap_action"): dict,
+        vol.Optional("tap_action"): EVENT_TAP_ACTION,
         vol.Optional("no_ack"): cv.boolean,
     }
 )
