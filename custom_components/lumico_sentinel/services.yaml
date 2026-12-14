@@ -90,3 +90,5 @@ unack:
         number:
           min: 1
           mode: box
+
+sirens_off: {}

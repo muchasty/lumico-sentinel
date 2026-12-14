@@ -159,6 +159,10 @@
           "description": "Auðkenni atburðar."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Slökkva á öllum sírenum",
+      "description": "Slekkur á öllum sírenum í Home Assistant og endurtekur skipunina í allt að 2 mínútur á meðan sírena tilkynnir enn að kveikt sé á henni. Atburðir eru ekki staðfestir."
     }
   }
 }

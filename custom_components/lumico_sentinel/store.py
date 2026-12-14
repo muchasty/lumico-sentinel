@@ -23,6 +23,9 @@ from typing import Any
 
 SCHEMA_VERSION = 2
 WAL_AUTOCHECKPOINT = 1000  # SQLite default (pages)
+# An event raised over and over (an automation every few minutes) that is never
+# archived would grow its history forever: keep only the newest repeats.
+MAX_REPEATS_KEPT = 200
 
 _OPEN = "(cleared_at IS NULL OR acked_at IS NULL)"
 # no_ack event acknowledged ("hidden") by the user while still active
@@ -228,8 +231,18 @@ class EventStore:
                     [*fields.values(), now, event_id],
                 )
                 self._log(event_id, now, kind, ev.get("params"))
+                if kind == "repeat" and (row["count"] + 1) % 50 == 0:
+                    self._trim_repeats(event_id)
             self._db.commit()
             return self._get(event_id)
+
+    def _trim_repeats(self, event_id: int) -> None:
+        """Keeps the newest MAX_REPEATS_KEPT "repeat" entries (raise/clear/ack entries stay)."""
+        self._db.execute(
+            "DELETE FROM occurrences WHERE event_id = ? AND kind = 'repeat' AND id NOT IN ("
+            "SELECT id FROM occurrences WHERE event_id = ? AND kind = 'repeat' ORDER BY id DESC LIMIT ?)",
+            (event_id, event_id, MAX_REPEATS_KEPT),
+        )
 
     def clear_event(self, key: str, now: str) -> dict[str, Any] | None:
         """The event cleared. Returns None if it was not active."""

@@ -159,6 +159,10 @@
           "description": "ID de l'événement."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Couper toutes les sirènes",
+      "description": "Éteint toutes les sirènes de Home Assistant et répète la commande pendant 2 minutes au maximum tant qu’une sirène est encore signalée comme active. Les événements ne sont pas acquittés."
     }
   }
 }

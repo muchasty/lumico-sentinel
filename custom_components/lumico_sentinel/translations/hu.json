@@ -159,6 +159,10 @@
           "description": "Az esemény azonosítója."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Összes sziréna kikapcsolása",
+      "description": "Kikapcsolja a Home Assistant összes szirénáját, és legfeljebb 2 percig ismétli a parancsot, amíg valamelyik még bekapcsoltnak jelez. Az eseményeket nem nyugtázza."
     }
   }
 }

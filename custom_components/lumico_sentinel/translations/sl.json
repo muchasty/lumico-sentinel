@@ -159,6 +159,10 @@
           "description": "ID dogodka."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Izklopi vse sirene",
+      "description": "Izklopi vse sirene v Home Assistant in ponavlja ukaz do 2 minuti, dokler katera še poroča, da je vklopljena. Dogodki niso potrjeni."
     }
   }
 }

@@ -31,6 +31,7 @@ T["el"] = [
     "Αφαιρεί την επιβεβαίωση· το συμβάν επιστρέφει στη λίστα των ενεργών.",
     "Δεν απαιτείται επιβεβαίωση", "Ενημερωτικό συμβάν: εμφανίζεται όσο διαρκεί και εξαφανίζεται χωρίς ίχνος όταν λήξει.",
     "Υπενθύμιση", "Υπενθύμιση (χαμηλότερη)",
+    "Απενεργοποίηση όλων των σειρήνων", "Απενεργοποιεί όλες τις σειρήνες στο Home Assistant και επαναλαμβάνει την εντολή για έως 2 λεπτά όσο κάποια σειρήνα αναφέρεται ακόμη ενεργή. Τα συμβάντα δεν επιβεβαιώνονται.",
 ]
 
 T["ga"] = [
@@ -64,6 +65,7 @@ T["ga"] = [
     "Baineann sé an admháil; filleann an t-imeacht ar liosta na n-imeachtaí gníomhacha.",
     "Níl gá le haitheantas", "Imeacht faisnéise: le feiceáil fad a mhaireann sé, imíonn sé gan rian nuair a chríochnaíonn sé.",
     "Meabhrúchán", "Meabhrúchán (is ísle)",
+    "Múch gach bonnán", "Múchann sé gach bonnán in Home Assistant agus déanann sé an t-ordú arís ar feadh suas le 2 nóiméad fad a thuairiscíonn bonnán go bhfuil sé ar siúl fós. Ní admhaítear imeachtaí.",
 ]
 
 T["mt"] = [
@@ -97,6 +99,7 @@ T["mt"] = [
     "Ineħħi l-konferma; l-avveniment jerġa' lura fil-lista tal-attivi.",
     "Ma teħtieġx konferma", "Avveniment informattiv: jidher sakemm idum, jisparixxi mingħajr traċċa meta jispiċċa.",
     "Tfakkira", "Tfakkira (l-aktar baxxa)",
+    "Itfi s-sireni kollha", "Jitfi s-sireni kollha f'Home Assistant u jirrepeti l-kmand sa 2 minuti sakemm xi sirena għadha tirrapporta li hija mixgħula. L-avvenimenti ma jiġux ikkonfermati.",
 ]
 
 T["uk"] = [
@@ -130,6 +133,7 @@ T["uk"] = [
     "Скасовує підтвердження; подія повертається до списку активних.",
     "Не потребує підтвердження", "Інформаційна подія: видима, поки триває, після завершення зникає без сліду.",
     "Нагадування", "Нагадування (найнижчий)",
+    "Вимкнути всі сирени", "Вимикає всі сирени в Home Assistant і повторює команду до 2 хвилин, поки якась сирена ще повідомляє, що увімкнена. Події не підтверджуються.",
 ]
 
 T["ja"] = [
@@ -163,6 +167,7 @@ T["ja"] = [
     "確認を取り消し、イベントをアクティブのリストに戻します。",
     "確認不要", "情報イベント：継続中は表示され、解消すると跡を残さず消えます。",
     "リマインダー", "リマインダー（最低）",
+    "すべてのサイレンを停止", "Home Assistant のすべてのサイレンを停止し、オンのままのサイレンがある間は最大 2 分間コマンドを繰り返します。イベントは確認済みになりません。",
 ]
 
 T["zh-Hans"] = [
@@ -196,4 +201,5 @@ T["zh-Hans"] = [
     "撤销确认；事件返回活动列表。",
     "无需确认", "信息事件：持续期间显示，结束后不留痕迹地消失。",
     "提醒", "提醒（最低）",
+    "关闭所有警报器", "关闭 Home Assistant 中的所有警报器，若仍有警报器报告为开启，则在最多 2 分钟内重复发送命令。事件不会被确认。",
 ]

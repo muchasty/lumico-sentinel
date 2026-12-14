@@ -50,6 +50,7 @@ async def test_items_list_reads_db_in_executor(hass: HomeAssistant, hass_ws_clie
         "type": "automation", "name": "Pump", "config": {"key": "pump"}}})
     assert m["success"], m
     await hass.services.async_call(DOMAIN, "raise", {"key": "pump"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     m = await _ws(ws, {"type": f"{DOMAIN}/items/list"})
     assert m["result"]["items"][0]["last_at"]
     assert threads and not any(threads)  # never on the event loop thread
@@ -57,7 +58,7 @@ async def test_items_list_reads_db_in_executor(hass: HomeAssistant, hass_ws_clie
 
 # 2. sirens always stop on their own: 10-180 s, no "until acknowledged"
 def test_siren_seconds_limits():
-    from custom_components.lumico_sentinel.notify import siren_seconds
+    from custom_components.lumico_sentinel.sirens import siren_seconds
 
     assert siren_seconds(None) == 180
     assert siren_seconds(0) == 10
@@ -81,6 +82,8 @@ async def test_siren_stops_without_ack(hass: HomeAssistant, hass_ws_client, free
     assert m["result"]["options"]["notify"]["alarm"]["siren_seconds"] == 10  # old "0" is clamped
 
     await hass.services.async_call(DOMAIN, "raise", {"key": "flood", "severity": "alarm"}, blocking=True)
+
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(sirens_on) == 2
     with_duration = next(c for c in sirens_on if c.data["entity_id"] == ["siren.hall"])
     assert with_duration.data["duration"] == 10
@@ -90,7 +93,8 @@ async def test_siren_stops_without_ack(hass: HomeAssistant, hass_ws_client, free
     freezer.tick(timedelta(seconds=11))
     async_fire_time_changed(hass, dt_util.utcnow())
     await hass.async_block_till_done()
-    assert len(sirens_off) == 1  # stopped without anyone acknowledging
+    # stopped without anyone acknowledging
+    assert sorted(e for c in sirens_off for e in c.data["entity_id"]) == ["siren.garage", "siren.hall"]
 
 
 # 3. an alarm raised during a backup is notified right away
@@ -106,6 +110,8 @@ async def test_alarm_during_backup_is_notified(hass: HomeAssistant):
     assert pragma == 0
 
     await hass.services.async_call(DOMAIN, "raise", {"key": "flood", "severity": "alarm"}, blocking=True)
+
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(calls) == 1
 
     await backup.async_post_backup(hass)
@@ -132,6 +138,7 @@ async def test_raise_rejects_unsafe_tap_action(hass: HomeAssistant, tap):
     await _setup(hass)
     with pytest.raises(vol.Invalid):
         await hass.services.async_call(DOMAIN, "raise", {"key": "k", "tap_action": tap}, blocking=True)
+        await hass.async_block_till_done()  # notifications are sent in the background
 
 
 @pytest.mark.parametrize(

@@ -159,6 +159,10 @@
           "description": "事件 ID。"
         }
       }
+    },
+    "sirens_off": {
+      "name": "关闭所有警报器",
+      "description": "关闭 Home Assistant 中的所有警报器，若仍有警报器报告为开启，则在最多 2 分钟内重复发送命令。事件不会被确认。"
     }
   }
 }

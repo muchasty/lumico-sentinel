@@ -240,9 +240,11 @@ async def test_automation_item_defaults(hass: HomeAssistant, hass_ws_client):
     m = await _ws(ws, {"type": f"{DOMAIN}/items/save", "item": {"type": "automation", "name": "X", "config": {"key": "pompa_oczyszczalni"}}})
     assert not m["success"]  # duplicate key
     await hass.services.async_call(DOMAIN, "raise", {"key": "pompa_oczyszczalni", "message": "7 min"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     act = await _active(ws)
     assert (act[0]["title"], act[0]["icon"], act[0]["severity"], act[0]["type"]) == ("Pompa oczyszczalni", "mdi:water-pump", "warning", "custom")
     await hass.services.async_call(DOMAIN, "raise", {"key": "pompa_oczyszczalni", "severity": "alarm"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     act = await _active(ws)
     assert act[0]["severity"] == "alarm" and act[0]["count"] == 2
     m = await _ws(ws, {"type": f"{DOMAIN}/items/list"})
@@ -252,6 +254,7 @@ async def test_automation_item_defaults(hass: HomeAssistant, hass_ws_client):
     assert (await _active(ws))[0]["cleared_at"] is not None
     # unknown key still works as before
     await hass.services.async_call(DOMAIN, "raise", {"key": "other"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert any(e["key"] == "other" and e["severity"] == "warning" for e in await _active(ws))
 
 
@@ -259,6 +262,7 @@ async def test_reminder_severity_sorts_last(hass: HomeAssistant, hass_ws_client)
     await _setup(hass)
     ws = await hass_ws_client(hass)
     await hass.services.async_call(DOMAIN, "raise", {"key": "r", "severity": "reminder"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     await hass.services.async_call(DOMAIN, "raise", {"key": "i", "severity": "info"}, blocking=True)
     act = await _active(ws)
     assert [e["key"] for e in act] == ["i", "r"]
@@ -290,10 +294,14 @@ async def test_notifications(hass: HomeAssistant, hass_ws_client):
     assert "notify" not in msg["event"] and "email" not in msg["event"]
 
     await hass.services.async_call(DOMAIN, "raise", {"key": "k", "severity": "warning", "title": "Brama"}, blocking=True)
+
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(calls) == 1 and calls[0].data["title"] == "Brama" and "priority" not in calls[0].data["data"]
     await hass.services.async_call(DOMAIN, "raise", {"key": "k", "severity": "warning"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(calls) == 1  # repeat: no new push
     await hass.services.async_call(DOMAIN, "raise", {"key": "k", "severity": "alarm"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(calls) == 2 and calls[1].data["data"]["channel"] == "alarm_stream"
     assert len(mails) == 1 and mails[0].data["recipients"] == "a@example.com"
     assert len(sirens_on) == 1
@@ -318,6 +326,7 @@ async def test_push_off_device(hass: HomeAssistant, hass_ws_client):
     await _ws(ws, {"type": f"{DOMAIN}/options/set", "options": {
         "notify": {"warning": {"push": ["mobile_app_a", "mobile_app_b"]}}, "push_off": ["mobile_app_b"]}})
     await hass.services.async_call(DOMAIN, "raise", {"key": "x", "severity": "warning"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(calls) == 1 and len(calls_b) == 0
 
 
@@ -336,6 +345,7 @@ async def test_item_channels(hass: HomeAssistant, hass_ws_client):
     await _ws(ws, {"type": f"{DOMAIN}/items/save", "item": {"type": "automation", "name": "Cisza", "severity": "alarm",
         "notify": "off", "config": {"key": "quiet"}}})
     await hass.services.async_call(DOMAIN, "raise", {"key": "only_mail"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     await hass.services.async_call(DOMAIN, "raise", {"key": "quiet"}, blocking=True)
     assert len(calls) == 0 and len(mails) == 1
 
@@ -371,6 +381,7 @@ async def test_no_ack_hide_by_hand(hass: HomeAssistant, hass_ws_client):
     await _ws(ws, {"type": f"{DOMAIN}/items/save", "item": {"type": "automation", "name": "Pump soon",
         "severity": "info", "no_ack": True, "config": {"key": "pump_soon"}}})
     await hass.services.async_call(DOMAIN, "raise", {"key": "pump_soon"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     act = await _active(ws)
     assert len(act) == 1 and act[0]["no_ack"] is True
     m = await _ws(ws, {"type": f"{DOMAIN}/ack", "event_id": act[0]["id"]})
@@ -380,6 +391,7 @@ async def test_no_ack_hide_by_hand(hass: HomeAssistant, hass_ws_client):
     assert st.attributes["unacknowledged"] == 0
     # raised again while hidden (the clear never came): back on the list
     await hass.services.async_call(DOMAIN, "raise", {"key": "pump_soon"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     act = await _active(ws)
     assert len(act) == 1 and act[0]["acked"] is False and act[0]["count"] == 2
     # hide again, then clear: gone without a trace
@@ -390,5 +402,6 @@ async def test_no_ack_hide_by_hand(hass: HomeAssistant, hass_ws_client):
     assert m["result"]["archive_total"] == 0
     # next raise is a fresh event
     await hass.services.async_call(DOMAIN, "raise", {"key": "pump_soon"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     act = await _active(ws)
     assert len(act) == 1 and act[0]["count"] == 1

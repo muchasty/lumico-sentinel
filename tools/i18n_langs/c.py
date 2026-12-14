@@ -31,6 +31,7 @@ T["da"] = [
     "Fjerner kvitteringen; hændelsen vender tilbage til listen over aktive.",
     "Kræver ikke bekræftelse", "Informativ hændelse: vises, mens den varer, og forsvinder sporløst, når den ophører.",
     "Påmindelse", "Påmindelse (lavest)",
+    "Sluk alle sirener", "Slukker alle sirener i Home Assistant og gentager kommandoen i op til 2 minutter, så længe en sirene stadig melder tændt. Hændelser kvitteres ikke.",
 ]
 
 T["sv"] = [
@@ -64,6 +65,7 @@ T["sv"] = [
     "Tar bort kvitteringen; händelsen återgår till listan över aktiva.",
     "Kräver ingen bekräftelse", "Informativ händelse: visas medan den pågår och försvinner spårlöst när den upphör.",
     "Påminnelse", "Påminnelse (lägst)",
+    "Stäng av alla sirener", "Stänger av alla sirener i Home Assistant och upprepar kommandot i upp till 2 minuter medan någon siren fortfarande rapporterar på. Händelser kvitteras inte.",
 ]
 
 T["nb"] = [
@@ -97,6 +99,7 @@ T["nb"] = [
     "Fjerner kvitteringen; hendelsen går tilbake til listen over aktive.",
     "Krever ikke bekreftelse", "Informativ hendelse: vises mens den varer, og forsvinner sporløst når den opphører.",
     "Påminnelse", "Påminnelse (lavest)",
+    "Slå av alle sirener", "Slår av alle sirener i Home Assistant og gjentar kommandoen i opptil 2 minutter så lenge en sirene fortsatt melder på. Hendelser kvitteres ikke.",
 ]
 
 T["is"] = [
@@ -130,6 +133,7 @@ T["is"] = [
     "Fjarlægir staðfestinguna; atburðurinn fer aftur á listann yfir virka.",
     "Þarfnast ekki staðfestingar", "Upplýsingaatburður: sýnilegur meðan hann varir, hverfur sporlaust þegar honum lýkur.",
     "Áminning", "Áminning (lægst)",
+    "Slökkva á öllum sírenum", "Slekkur á öllum sírenum í Home Assistant og endurtekur skipunina í allt að 2 mínútur á meðan sírena tilkynnir enn að kveikt sé á henni. Atburðir eru ekki staðfestir.",
 ]
 
 T["fi"] = [
@@ -163,6 +167,7 @@ T["fi"] = [
     "Poistaa kuittauksen; tapahtuma palaa aktiivisten luetteloon.",
     "Ei vaadi kuittausta", "Tiedottava tapahtuma: näkyy niin kauan kuin se kestää ja katoaa jäljettömiin päättyessään.",
     "Muistutus", "Muistutus (alin)",
+    "Sammuta kaikki sireenit", "Sammuttaa kaikki Home Assistantin sireenit ja toistaa komentoa enintään 2 minuutin ajan, kun jokin sireeni ilmoittaa vielä olevansa päällä. Tapahtumia ei kuitata.",
 ]
 
 T["et"] = [
@@ -196,6 +201,7 @@ T["et"] = [
     "Eemaldab kinnituse; sündmus naaseb aktiivsete loendisse.",
     "Kinnitust pole vaja", "Teavitav sündmus: nähtav, kuni see kestab, lõppedes kaob jäljetult.",
     "Meeldetuletus", "Meeldetuletus (madalaim)",
+    "Lülita kõik sireenid välja", "Lülitab Home Assistantis kõik sireenid välja ja kordab käsku kuni 2 minutit, kui mõni sireen teatab veel, et on sees. Sündmusi ei kinnitata.",
 ]
 
 T["lv"] = [
@@ -229,6 +235,7 @@ T["lv"] = [
     "Noņem apstiprinājumu; notikums atgriežas aktīvo sarakstā.",
     "Apstiprinājums nav nepieciešams", "Informatīvs notikums: redzams, kamēr ilgst, beidzoties pazūd bez pēdām.",
     "Atgādinājums", "Atgādinājums (zemākā)",
+    "Izslēgt visas sirēnas", "Izslēdz visas Home Assistant sirēnas un atkārto komandu līdz 2 minūtēm, kamēr kāda sirēna vēl ziņo, ka ir ieslēgta. Notikumi netiek apstiprināti.",
 ]
 
 T["lt"] = [
@@ -262,4 +269,5 @@ T["lt"] = [
     "Pašalina patvirtinimą; įvykis grįžta į aktyvių sąrašą.",
     "Patvirtinti nereikia", "Informacinis įvykis: matomas, kol trunka, pasibaigus dingsta be pėdsakų.",
     "Priminimas", "Priminimas (žemiausia)",
+    "Išjungti visas sirenas", "Išjungia visas Home Assistant sirenas ir kartoja komandą iki 2 minučių, kol kuri nors sirena vis dar praneša, kad įjungta. Įvykiai nepatvirtinami.",
 ]

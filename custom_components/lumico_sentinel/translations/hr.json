@@ -159,6 +159,10 @@
           "description": "ID događaja."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Isključi sve sirene",
+      "description": "Isključuje sve sirene u Home Assistantu i ponavlja naredbu do 2 minute dok neka još javlja da je uključena. Događaji se ne potvrđuju."
     }
   }
 }

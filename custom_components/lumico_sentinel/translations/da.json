@@ -159,6 +159,10 @@
           "description": "Hændelsens ID."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Sluk alle sirener",
+      "description": "Slukker alle sirener i Home Assistant og gentager kommandoen i op til 2 minutter, så længe en sirene stadig melder tændt. Hændelser kvitteres ikke."
     }
   }
 }

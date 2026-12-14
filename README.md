@@ -37,7 +37,7 @@ The sidebar panel "Sentinel", which holds active events, supervised items, notif
 - **Notification channels per item:**
   - mobile push, with critical alerts on Android and iOS;
   - email via the `email_notifier` custom integration;
-  - sirens, for 10 to 180 seconds. They always stop on their own, and earlier when the event is acknowledged or cleared;
+  - sirens, for 10 to 180 seconds. They always stop on their own, and earlier when the event is acknowledged or cleared (see "Sirens" below);
   - a daily HTML digest of open events.
 
   Each mobile device can be muted in the panel.
@@ -45,8 +45,10 @@ The sidebar panel "Sentinel", which holds active events, supervised items, notif
 - **Admin sidebar panel "Sentinel"** with sections for active events, supervision items, notifications and appearance.
 - **Lovelace cards:**
   - `custom:lumico-sentinel-list-card`: the full event list and archive.
-  - `custom:lumico-sentinel-widget-card`: a compact top-priority widget. It can hide itself when there are no events, and a tap opens the list.
+  - `custom:lumico-sentinel-widget-card`: a compact top-priority widget. It can hide itself when there are no events, and a tap opens the list. The list closes by itself after 30 seconds without a touch (`popup_timeout`, 0 = never) and shortly after the last event on it is handled.
   - `custom:lumico-sentinel-popup-card`: a full-screen alarm pop-up for wall tablets. It can wake the screen in Fully Kiosk, beep, and snooze.
+- Notification channels are fire-and-forget: Sentinel never waits for a siren, phone or mail server to answer, so a dead channel cannot hold up the others, your automations or the evaluation of sensors.
+- State changes are evaluated in the order they happen, so a door opened and closed at once never leaves a stuck event.
 - Restart-safe. `unavailable`/`unknown` means "no data", there is a grace period after start, and no duplicate events.
 - UI in English and Polish. Integration strings ship in 29 languages.
 
@@ -90,7 +92,20 @@ If you create an item of type **automation** with the same key in the panel, its
 
 An optional `tap_action` sets what a tap on the event does: `more-info` (with `entity`), `navigate` (with a `navigation_path` starting with `/`), `url` (with a `url_path` that is a relative path, `http://` or `https://`) or `none`.
 
-Other services: `lumico_sentinel.ack` and `lumico_sentinel.unack`.
+Other services: `lumico_sentinel.ack`, `lumico_sentinel.unack` and `lumico_sentinel.sirens_off`.
+
+## Sirens
+
+Sentinel makes sure that sirens it turns on go quiet again:
+
+1. Sirens that support a duration get it with the turn-on command, so the device stops on its own even if Home Assistant is down.
+2. A timer turns them off after the configured time (10 to 180 seconds).
+3. Acknowledging or clearing the event turns them off earlier.
+4. While a siren still reports `on` after a turn-off, the command is repeated every 10 seconds for up to 2 minutes.
+5. After a restart, sirens whose time has passed are turned off as soon as their integration is back.
+6. **Silence all sirens**: a button in the cards (shown while a siren is on), in the pop-up and in the panel, and the service `lumico_sentinel.sirens_off`. It turns off every siren in Home Assistant, not only Sentinel's, with the same retries. Events stay on the list.
+
+A siren that no longer receives any command can only be stopped by itself (step 1) or by cutting its power, so prefer sirens that support a duration.
 
 ## Development
 

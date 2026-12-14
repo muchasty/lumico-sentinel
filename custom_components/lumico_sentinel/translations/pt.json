@@ -159,6 +159,10 @@
           "description": "ID do evento."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Desligar todas as sirenes",
+      "description": "Desliga todas as sirenes do Home Assistant e repete o comando durante até 2 minutos enquanto alguma ainda indicar que está ligada. Os eventos não são confirmados."
     }
   }
 }

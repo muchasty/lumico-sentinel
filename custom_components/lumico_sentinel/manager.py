@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections import deque
 from datetime import timedelta
 from typing import Any, Callable
 
@@ -23,6 +24,7 @@ from .const import (
 )
 from .items import ItemStore
 from .notify import Notifier
+from .sirens import SirenGuard
 from .store import EventStore
 from .watchers import WATCHERS, Watcher
 
@@ -43,12 +45,17 @@ class SentinelManager:
         }
         self.items = ItemStore(hass)
         self.notifier = Notifier(self)
+        self.sirens = SirenGuard(self)
         self.watchers: list[Watcher] = []
         self.active_keys: set[str] = set()
         self._unsubs: list[Callable[[], None]] = []
         self._watch_unsubs: list[Callable[[], None]] = []
         self._running = False
         self._backup_active = False
+        # State changes are evaluated one by one, in the order they happened (see _on_state_changed).
+        self._pending: deque[tuple[list[Watcher], str, Any]] = deque()
+        self._worker: asyncio.Task | None = None
+        self.eval_lock = asyncio.Lock()
 
     # ------------------------------------------------------------ start time
     @property
@@ -70,6 +77,7 @@ class SentinelManager:
     async def async_setup(self) -> None:
         await self.hass.async_add_executor_job(self.store.open)
         await self.items.async_load()
+        await self.sirens.async_load()
         self.active_keys = await self.hass.async_add_executor_job(self.store.active_keys)
         await self.notifier.async_start(await self.hass.async_add_executor_job(self.store.list_open))
         await self._refresh_summary()
@@ -96,11 +104,16 @@ class SentinelManager:
             async_track_time_interval(self.hass, self._tick, timedelta(seconds=30))
         )
         await self.async_reload_items()
+        await self.sirens.async_resume()
 
     async def async_reload_items(self) -> None:
         """Rebuilds watchers from item definitions and re-evaluates states."""
         if not self._running:
             return
+        async with self.eval_lock:
+            await self._reload_items()
+
+    async def _reload_items(self) -> None:
         self.watchers = [
             WATCHERS[i["type"]](self, i)
             for i in self.items.as_list()
@@ -137,21 +150,52 @@ class SentinelManager:
         await self.async_reload_items()
         return item
 
-    async def _on_state_changed(self, event: Event) -> None:
+    @callback
+    def _on_state_changed(self, event: Event) -> None:
+        """Runs for every state change in Home Assistant, so it only filters.
+
+        Most changes concern no watcher and cost no task. The relevant ones are
+        queued and evaluated one by one, in order: evaluating them in parallel
+        let a quick on -> off (a gate opened and closed at once) clear before the
+        raise was stored, leaving the event active.
+        """
         eid = event.data["entity_id"]
         state = event.data.get("new_state")
-        for w in self.watchers:
-            if w.handles(eid, state):
-                await w.async_on_state(eid, state)
+        targets = [w for w in self.watchers if w.handles(eid, state)]
+        if not targets:
+            return
+        self._pending.append((targets, eid, state))
+        if self._worker is None or self._worker.done():
+            self._worker = self.hass.async_create_task(
+                self._drain(), name="lumico_sentinel state changes", eager_start=True
+            )
+
+    async def _drain(self) -> None:
+        while self._pending and self._running:
+            targets, eid, state = self._pending.popleft()
+            async with self.eval_lock:
+                for w in targets:
+                    if w not in self.watchers:
+                        continue  # items were reloaded meanwhile; the reload re-evaluated states
+                    try:
+                        await w.async_on_state(eid, state)
+                    except Exception:  # noqa: BLE001 — one item must not stop the others
+                        _LOGGER.exception("LUMICO Sentinel: evaluating %s for %s failed", eid, w.item.get("name"))
 
     async def _tick(self, now=None) -> None:
         now = dt_util.utcnow()
-        for w in self.watchers:
-            await w.async_tick(now)
+        async with self.eval_lock:
+            for w in list(self.watchers):
+                try:
+                    await w.async_tick(now)
+                except Exception:  # noqa: BLE001
+                    _LOGGER.exception("LUMICO Sentinel: time check for %s failed", w.item.get("name"))
 
     async def async_unload(self) -> None:
         self._running = False
         self.notifier.async_stop()
+        self.sirens.async_unload()
+        self._pending.clear()
         while self._watch_unsubs:
             self._watch_unsubs.pop()()
         self.watchers = []

@@ -11,40 +11,35 @@ its severity rises while active. Pushes carry no action buttons: events are
 acknowledged only in the browser or the app (Tomasz's decision, 2026-12-05).
 Acknowledging or clearing the event removes the push notification from every
 phone it was sent to and turns its sirens off.
+
+Channels are fire-and-forget: Sentinel sends the signal and never waits for a
+siren, phone or mail server to answer (Tomasz's rule, 2026-12-14). Sending runs
+in its own task, so the caller (an automation, the evaluation of sensor states,
+an acknowledgement) is never held up; inside it every channel starts at once
+and none waits for another. Phones and e-mail have a time limit only so that a
+dead one does not leave a task behind.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.event import async_call_later, async_track_time_change
+from homeassistant.helpers.event import async_track_time_change
 
-from .const import SEVERITY_RANK, SIREN_SECONDS_DEFAULT, SIREN_SECONDS_MAX, SIREN_SECONDS_MIN
-
-
-def siren_seconds(value: Any) -> int:
-    """Siren duration from a rule: default when missing, always within the limit.
-
-    There is no "until acknowledged" setting: a siren must stop on its own.
-    """
-    if value is None:
-        return SIREN_SECONDS_DEFAULT
-    try:
-        seconds = int(value)
-    except (TypeError, ValueError):
-        return SIREN_SECONDS_DEFAULT
-    return max(SIREN_SECONDS_MIN, min(SIREN_SECONDS_MAX, seconds))
+from .const import SEVERITY_RANK
 
 if TYPE_CHECKING:
     from .manager import SentinelManager
 
 _LOGGER = logging.getLogger(__name__)
 
+PUSH_TIMEOUT = 30   # s, per phone
+EMAIL_TIMEOUT = 60  # s
+
 TAG_PREFIX = "lumico_sentinel_"
-# SirenEntityFeature.DURATION (not imported, to keep "siren" out of the manifest)
-SIREN_FEATURE_DURATION = 16
 SEVERITY_ORDER = ("alarm", "warning", "info", "reminder")
 
 TEXTS: dict[str, dict[str, str]] = {
@@ -185,7 +180,9 @@ class Notifier:
             return  # repeat of an active event, no escalation
         if self._muted(event):
             return
-        await self._send_event(event)
+        self.hass.async_create_task(
+            self._send_event(event), name=f"lumico_sentinel notify {event['id']}", eager_start=True
+        )
 
     async def async_on_ended(self, event: dict[str, Any] | None) -> None:
         """Acknowledged or cleared: withdraw pushes and stop sirens."""
@@ -196,34 +193,64 @@ class Notifier:
         if event.get("cleared_at") is None and event.get("acked_at") is None:
             return
         sent = self._sent.pop(event["id"], None)
-        if not sent:
-            return
-        tag = f"{TAG_PREFIX}{event['id']}"
-        for svc in sent.get("push", []):
-            await self._call_notify(svc, {"message": "clear_notification", "data": {"tag": tag}})
+        if sent is None:
+            sent = self._sent_before_restart(event)
         if sent.get("sirens"):
-            await self._sirens_off(sent["sirens"])
+            await self.manager.sirens.async_turn_off(sent["sirens"])
+        if sent.get("push"):
+            self.hass.async_create_task(
+                self._clear_pushes(event["id"], sent["push"]),
+                name=f"lumico_sentinel clear {event['id']}", eager_start=True,
+            )
+
+    def _sent_before_restart(self, event: dict[str, Any]) -> dict[str, Any]:
+        """Phones an event may have reached before a restart (what was sent is kept in memory only).
+
+        Sirens are not needed here: the siren guard stops them after a restart.
+        """
+        last = event.get("last_at") or ""
+        started = self.manager.ha_started_at.isoformat(timespec="seconds")
+        if not last or last >= started or not self.channels(event)["push"]:
+            return {}
+        return {"push": self._targets(self._rule(event["severity"]).get("push"))}
+
+    async def _clear_pushes(self, event_id: Any, services: list[str]) -> None:
+        tag = f"{TAG_PREFIX}{event_id}"
+        await asyncio.gather(*(
+            self._call_notify(svc, {"message": "clear_notification", "data": {"tag": tag}})
+            for svc in services
+        ))
 
     # ------------------------------------------------------------ sending
     async def _send_event(self, event: dict[str, Any]) -> None:
         rule = self._rule(event["severity"])
         ch = self.channels(event)
         title, message = self.texts_for(event)
-        sent: dict[str, Any] = {"push": [], "sirens": []}
+        sirens = [e for e in rule.get("sirens") or [] if self.hass.states.get(e)] if ch["sirens"] else []
         push_targets = self._targets(rule.get("push")) if ch["push"] else []
+        # Recorded before sending, so an acknowledgement that comes meanwhile can undo it.
+        prev = self._sent.get(event["id"]) or {}
+        self._sent[event["id"]] = {
+            "push": sorted(set(prev.get("push", [])) | set(push_targets)),
+            "sirens": sorted(set(prev.get("sirens", [])) | set(sirens)),
+        }
+        # Every channel at once; none waits for another (sirens are sent without waiting for an answer).
+        jobs = []
+        if sirens:
+            jobs.append(self.manager.sirens.async_turn_on(sirens, rule.get("siren_seconds")))
         if push_targets:
             data = self._push_data(event, bool(rule.get("critical")))
-            for svc in push_targets:
-                if await self._call_notify(svc, {"title": title, "message": message or title, "data": data}):
-                    sent["push"].append(svc)
+            jobs += [
+                self._call_notify(svc, {"title": title, "message": message or title, "data": data}, PUSH_TIMEOUT)
+                for svc in push_targets
+            ]
         if rule.get("email") and ch["email"]:
-            await self._send_email(f"{self._t('sev_' + event['severity'])}: {title}", message or title)
-        sirens = [e for e in rule.get("sirens") or [] if self.hass.states.get(e)] if ch["sirens"] else []
-        if sirens:
-            await self._sirens_on(sirens, siren_seconds(rule.get("siren_seconds")))
-            sent["sirens"] = sirens
-        if sent["push"] or sent["sirens"]:
-            self._sent[event["id"]] = sent
+            jobs.append(self._send_email(f"{self._t('sev_' + event['severity'])}: {title}", message or title))
+        if jobs:
+            await asyncio.gather(*jobs)
+        if event["id"] not in self._sent and push_targets:
+            # Acknowledged or cleared while the pushes were on their way: withdraw them too.
+            await self._clear_pushes(event["id"], push_targets)
 
     def _targets(self, services) -> list[str]:
         """Phones from a rule that exist and are not switched off in the panel."""
@@ -242,9 +269,10 @@ class Notifier:
                             "sound": {"name": "default", "critical": 1, "volume": 1.0}}
         return data
 
-    async def _call_notify(self, service: str, data: dict[str, Any]) -> bool:
+    async def _call_notify(self, service: str, data: dict[str, Any], timeout: float = PUSH_TIMEOUT) -> bool:
         try:
-            await self.hass.services.async_call("notify", service, data, blocking=True)
+            async with asyncio.timeout(timeout):
+                await self.hass.services.async_call("notify", service, data, blocking=True)
             return True
         except Exception as err:  # noqa: BLE001 — a broken phone must not stop the others
             _LOGGER.warning("LUMICO Sentinel: notify.%s failed: %s", service, err)
@@ -256,56 +284,23 @@ class Notifier:
         if not account or not recipients:
             return False
         try:
-            if self.hass.services.has_service("email_notifier", "send"):
-                await self.hass.services.async_call(
-                    "email_notifier", "send",
-                    {"account": account, "recipients": recipients, "title": title, "message": message,
-                     **({"html": html} if html else {})},
-                    blocking=True,
-                )
-            else:
-                await self.hass.services.async_call(
-                    "notify", "send_message", {"entity_id": account, "title": title, "message": message},
-                    blocking=True,
-                )
+            async with asyncio.timeout(EMAIL_TIMEOUT):
+                if self.hass.services.has_service("email_notifier", "send"):
+                    await self.hass.services.async_call(
+                        "email_notifier", "send",
+                        {"account": account, "recipients": recipients, "title": title, "message": message,
+                         **({"html": html} if html else {})},
+                        blocking=True,
+                    )
+                else:
+                    await self.hass.services.async_call(
+                        "notify", "send_message", {"entity_id": account, "title": title, "message": message},
+                        blocking=True,
+                    )
             return True
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("LUMICO Sentinel: e-mail failed: %s", err)
             return False
-
-    async def _sirens_on(self, sirens: list[str], seconds: int) -> None:
-        """Turns sirens on for a limited time; they always stop on their own.
-
-        Sirens that support a duration also get it, so they stop even if
-        Home Assistant restarts before the timer below runs.
-        """
-        seconds = siren_seconds(seconds)
-        with_duration = [
-            e for e in sirens
-            if (st := self.hass.states.get(e)) is not None
-            and int(st.attributes.get("supported_features") or 0) & SIREN_FEATURE_DURATION
-        ]
-        plain = [e for e in sirens if e not in with_duration]
-        try:
-            if with_duration:
-                await self.hass.services.async_call(
-                    "siren", "turn_on", {"entity_id": with_duration, "duration": seconds}, blocking=True
-                )
-            if plain:
-                await self.hass.services.async_call("siren", "turn_on", {"entity_id": plain}, blocking=True)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("LUMICO Sentinel: sirens failed: %s", err)
-
-        async def _off(_now) -> None:
-            await self._sirens_off(sirens)
-
-        async_call_later(self.hass, seconds, _off)
-
-    async def _sirens_off(self, sirens: list[str]) -> None:
-        try:
-            await self.hass.services.async_call("siren", "turn_off", {"entity_id": sirens}, blocking=True)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("LUMICO Sentinel: sirens off failed: %s", err)
 
     # ------------------------------------------------------------ test + digest
     async def async_test(self, severity: str) -> dict[str, Any]:

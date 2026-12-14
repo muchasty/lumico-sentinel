@@ -159,6 +159,10 @@
           "description": "Notikuma ID."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Izslēgt visas sirēnas",
+      "description": "Izslēdz visas Home Assistant sirēnas un atkārto komandu līdz 2 minūtēm, kamēr kāda sirēna vēl ziņo, ka ir ieslēgta. Notikumi netiek apstiprināti."
     }
   }
 }

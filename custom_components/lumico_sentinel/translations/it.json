@@ -159,6 +159,10 @@
           "description": "ID dell'evento."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Spegni tutte le sirene",
+      "description": "Spegne tutte le sirene in Home Assistant e ripete il comando per un massimo di 2 minuti finché una sirena risulta ancora accesa. Gli eventi non vengono confermati."
     }
   }
 }
