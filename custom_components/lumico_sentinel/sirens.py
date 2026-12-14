@@ -18,6 +18,10 @@ Escalation, from the most reliable step:
 
 Nothing here can stop a siren that no longer receives any command; that is
 what step 1 is for.
+
+Commands are sent without waiting for the siren to answer (blocking=False):
+an unreachable siren must never hold up Sentinel. Whether it obeyed is read
+from its state by the retry loop.
 """
 
 from __future__ import annotations
@@ -119,10 +123,10 @@ class SirenGuard:
         try:
             if with_duration:
                 await self.hass.services.async_call(
-                    "siren", "turn_on", {"entity_id": with_duration, "duration": seconds}, blocking=True
+                    "siren", "turn_on", {"entity_id": with_duration, "duration": seconds}, blocking=False
                 )
             if plain:
-                await self.hass.services.async_call("siren", "turn_on", {"entity_id": plain}, blocking=True)
+                await self.hass.services.async_call("siren", "turn_on", {"entity_id": plain}, blocking=False)
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("LUMICO Sentinel: sirens failed: %s", err)
         until = (dt_util.utcnow() + timedelta(seconds=seconds)).isoformat()
@@ -169,7 +173,7 @@ class SirenGuard:
 
     async def _send_off(self, sirens: list[str]) -> None:
         try:
-            await self.hass.services.async_call("siren", "turn_off", {"entity_id": sirens}, blocking=True)
+            await self.hass.services.async_call("siren", "turn_off", {"entity_id": sirens}, blocking=False)
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("LUMICO Sentinel: sirens off failed: %s", err)
 

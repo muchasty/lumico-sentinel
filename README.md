@@ -45,8 +45,10 @@ The sidebar panel "Sentinel", which holds active events, supervised items, notif
 - **Admin sidebar panel "Sentinel"** with sections for active events, supervision items, notifications and appearance.
 - **Lovelace cards:**
   - `custom:lumico-sentinel-list-card`: the full event list and archive.
-  - `custom:lumico-sentinel-widget-card`: a compact top-priority widget. It can hide itself when there are no events, and a tap opens the list.
+  - `custom:lumico-sentinel-widget-card`: a compact top-priority widget. It can hide itself when there are no events, and a tap opens the list. The list closes by itself after 30 seconds without a touch (`popup_timeout`, 0 = never) and shortly after the last event on it is handled.
   - `custom:lumico-sentinel-popup-card`: a full-screen alarm pop-up for wall tablets. It can wake the screen in Fully Kiosk, beep, and snooze.
+- Notification channels are fire-and-forget: Sentinel never waits for a siren, phone or mail server to answer, so a dead channel cannot hold up the others, your automations or the evaluation of sensors.
+- State changes are evaluated in the order they happen, so a door opened and closed at once never leaves a stuck event.
 - Restart-safe. `unavailable`/`unknown` means "no data", there is a grace period after start, and no duplicate events.
 - UI in English and Polish. Integration strings ship in 29 languages.
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import time
 from typing import Any
 
 import voluptuous as vol
@@ -26,7 +28,7 @@ from .const import (
 )
 from .items import ITEM_SCHEMA
 from .store import SentinelError
-from .watchers import WATCHERS
+from .watchers import WATCHERS, Watcher
 
 WS = DOMAIN  # command prefix: lumico_sentinel/<command>
 
@@ -221,29 +223,65 @@ async def ws_sirens_off(hass, connection, msg) -> None:
     connection.send_result(msg["id"], {"sirens": sirens})
 
 
-def _automations_using(hass, key: str) -> list[dict[str, Any]]:
-    """Automations whose configuration calls lumico_sentinel with this key."""
-    import json as _json
-    found = []
+AUTOMATIONS_CACHE_SECONDS = 60
+_CACHE_KEY = f"{DOMAIN}_automations_text"
+
+
+def _automation_texts(hass) -> list[tuple[dict[str, Any], str]]:
+    """Automations that call lumico_sentinel, with their config as text.
+
+    Built at most once a minute: the open panel asks every 30 s, and turning
+    every automation's config into text on the event loop each time adds up.
+    """
+    now = time.monotonic()
+    cached = hass.data.get(_CACHE_KEY)
+    if cached and now - cached[0] < AUTOMATIONS_CACHE_SECONDS:
+        return cached[1]
+    texts = []
     comp = hass.data.get("automation")
     for ent in getattr(comp, "entities", []) or []:
         raw = getattr(ent, "raw_config", None)
         if not raw:
             continue
-        text = _json.dumps(raw, default=str)
-        if "lumico_sentinel." in text and f'"{key}"' in text:
-            found.append({"entity_id": ent.entity_id, "name": ent.name, "id": raw.get("id")})
-    return found
+        text = json.dumps(raw, default=str)
+        if "lumico_sentinel." in text:
+            texts.append(({"entity_id": ent.entity_id, "name": ent.name, "id": raw.get("id")}, text))
+    hass.data[_CACHE_KEY] = (now, texts)
+    return texts
 
 
-async def _item_view(manager, item):
-    w_cls = WATCHERS.get(item["type"])
-    matched = None
-    if w_cls is not None and item["type"] != "maintenance":
+def _automations_using(hass, key: str) -> list[dict[str, Any]]:
+    """Automations whose configuration calls lumico_sentinel with this key."""
+    return [info for info, text in _automation_texts(hass) if f'"{key}"' in text]
+
+
+def _matched_counts(manager, items: list[dict[str, Any]]) -> dict[str, int | None]:
+    """How many entities each item supervises, with one pass over all states."""
+    counts: dict[str, int | None] = {}
+    scanning = []
+    for item in items:
+        w_cls = WATCHERS.get(item["type"])
+        if w_cls is None or item["type"] == "maintenance":
+            continue
         try:
-            matched = len(w_cls(manager, item).entities())
+            w = w_cls(manager, item)
         except Exception:  # noqa: BLE001
-            matched = None
+            counts[item["id"]] = None
+            continue
+        if type(w).entities is Watcher.entities:  # selection by attributes: needs the scan
+            scanning.append(w)
+            counts[item["id"]] = 0
+        else:
+            counts[item["id"]] = len(w.entities())
+    if scanning:
+        for state in manager.hass.states.async_all():
+            for w in scanning:
+                if w.handles(state.entity_id, state):
+                    counts[w.item["id"]] += 1
+    return counts
+
+
+async def _item_view(manager, item, matched: int | None = None):
     active = sum(1 for k in manager.active_keys if k.startswith(f"{item['id']}:"))
     rt = manager.items.runtime.get(item["id"], {})
     if item["type"] == "automation":
@@ -264,8 +302,10 @@ async def ws_items_list(hass, connection, msg) -> None:
     if _not_loaded(connection, msg):
         return
     manager = _manager(hass)
+    items = manager.items.as_list()
+    counts = _matched_counts(manager, items)
     connection.send_result(
-        msg["id"], {"items": [await _item_view(manager, i) for i in manager.items.as_list()]}
+        msg["id"], {"items": [await _item_view(manager, i, counts.get(i["id"])) for i in items]}
     )
 
 
@@ -283,7 +323,10 @@ async def ws_items_save(hass, connection, msg) -> None:
     except vol.Invalid as err:
         connection.send_error(msg["id"], "invalid_item", str(err))
         return
-    connection.send_result(msg["id"], {"item": await _item_view(manager, item)})
+    hass.data.pop(_CACHE_KEY, None)
+    connection.send_result(
+        msg["id"], {"item": await _item_view(manager, item, _matched_counts(manager, [item]).get(item["id"]))}
+    )
 
 
 @websocket_api.websocket_command(

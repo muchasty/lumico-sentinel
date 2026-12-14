@@ -50,6 +50,7 @@ async def test_items_list_reads_db_in_executor(hass: HomeAssistant, hass_ws_clie
         "type": "automation", "name": "Pump", "config": {"key": "pump"}}})
     assert m["success"], m
     await hass.services.async_call(DOMAIN, "raise", {"key": "pump"}, blocking=True)
+    await hass.async_block_till_done()  # notifications are sent in the background
     m = await _ws(ws, {"type": f"{DOMAIN}/items/list"})
     assert m["result"]["items"][0]["last_at"]
     assert threads and not any(threads)  # never on the event loop thread
@@ -81,6 +82,8 @@ async def test_siren_stops_without_ack(hass: HomeAssistant, hass_ws_client, free
     assert m["result"]["options"]["notify"]["alarm"]["siren_seconds"] == 10  # old "0" is clamped
 
     await hass.services.async_call(DOMAIN, "raise", {"key": "flood", "severity": "alarm"}, blocking=True)
+
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(sirens_on) == 2
     with_duration = next(c for c in sirens_on if c.data["entity_id"] == ["siren.hall"])
     assert with_duration.data["duration"] == 10
@@ -107,6 +110,8 @@ async def test_alarm_during_backup_is_notified(hass: HomeAssistant):
     assert pragma == 0
 
     await hass.services.async_call(DOMAIN, "raise", {"key": "flood", "severity": "alarm"}, blocking=True)
+
+    await hass.async_block_till_done()  # notifications are sent in the background
     assert len(calls) == 1
 
     await backup.async_post_backup(hass)
@@ -133,6 +138,7 @@ async def test_raise_rejects_unsafe_tap_action(hass: HomeAssistant, tap):
     await _setup(hass)
     with pytest.raises(vol.Invalid):
         await hass.services.async_call(DOMAIN, "raise", {"key": "k", "tap_action": tap}, blocking=True)
+        await hass.async_block_till_done()  # notifications are sent in the background
 
 
 @pytest.mark.parametrize(

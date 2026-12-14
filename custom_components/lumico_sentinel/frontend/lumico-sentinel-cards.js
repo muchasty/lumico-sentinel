@@ -88,6 +88,7 @@ const I18N = {
     f_archive_page: "Archive items loaded at once",
     f_list_path: "View with the event list",
     f_hide_when_empty: "Hide when there are no events",
+    f_popup_timeout: "Close the list after (s without a touch, 0 = never)",
     f_severities: "Show pop-up for",
     f_wake_screen: "Wake the screen (Fully Kiosk)",
     f_sound: "Sound",
@@ -333,6 +334,7 @@ const I18N = {
     f_archive_page: "Liczba pozycji archiwum wczytywana naraz",
     f_list_path: "Widok z listą zdarzeń",
     f_hide_when_empty: "Ukryj, gdy brak zdarzeń",
+    f_popup_timeout: "Zamknij listę po (s bez dotknięcia, 0 = nigdy)",
     f_severities: "Pokazuj pop-up dla",
     f_wake_screen: "Wybudzaj ekran (Fully Kiosk)",
     f_sound: "Dźwięk",
@@ -1124,16 +1126,49 @@ function openRestore(hass, ev) {
   });
 }
 
-/** Pop-up with the full event list (opened from the widget). */
-function openListPopup(hass) {
+const LIST_POPUP_TIMEOUT = 30;   // s without a touch (widget option popup_timeout, 0 = never)
+const LIST_POPUP_DONE_DELAY = 2000; // ms: closes this long after the last event was handled
+
+/**
+ * Pop-up with the full event list (opened from the widget).
+ * Closes by itself after `timeout` s without any touch, key or scroll (anywhere,
+ * so a confirm dialog opened from it keeps it open), and shortly after the last
+ * event on it was handled, so a wall tablet does not keep it for the next person.
+ */
+function openListPopup(hass, { timeout } = {}) {
   const store = SentinelStore.for(hass);
   const t = theme(store.options);
   const host = document.createElement("div");
   const root = host.attachShadow({ mode: "open" });
   document.body.appendChild(host);
+  const idleMs = Math.max(0, Number(timeout ?? LIST_POPUP_TIMEOUT) || 0) * 1000;
+  let idleT = null, doneT = null, unsub = null;
+  const ACTIVITY = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+  const onActivity = () => {
+    if (!idleMs) return;
+    clearTimeout(idleT);
+    idleT = setTimeout(close, idleMs);
+  };
   const onKey = (e) => { if (e.key === "Escape" && host === document.body.lastElementChild) close(); };
-  const close = () => { host.remove(); document.removeEventListener("keydown", onKey); };
+  const close = () => {
+    if (!host.isConnected) return;
+    host.remove();
+    clearTimeout(idleT); clearTimeout(doneT);
+    if (unsub) unsub();
+    document.removeEventListener("keydown", onKey);
+    ACTIVITY.forEach((ev) => document.removeEventListener(ev, onActivity, true));
+  };
   document.addEventListener("keydown", onKey);
+  ACTIVITY.forEach((ev) => document.addEventListener(ev, onActivity, { capture: true, passive: true }));
+  onActivity();
+  // Everything handled (the list went from something to nothing): close shortly after.
+  let had = store.events.some((e) => !e.acked && !e.no_ack);
+  unsub = store.subscribe((st) => {
+    const has = st.events.some((e) => !e.acked && !e.no_ack);
+    if (had && !has) { clearTimeout(doneT); doneT = setTimeout(close, LIST_POPUP_DONE_DELAY); }
+    if (has) clearTimeout(doneT);
+    had = has;
+  });
   root.innerHTML = `<style>${BASE_CSS}
       .overlay { position: fixed; inset: 0; z-index: 9999; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 40px 16px; box-sizing: border-box; animation: lsIn .18s ease-out; }
       @keyframes lsIn { from { opacity: 0; } }
@@ -1148,6 +1183,7 @@ function openListPopup(hass) {
   card.hass = hass;
   root.querySelector(".wrap").appendChild(card);
   const ov = root.querySelector(".overlay");
+  ov.addEventListener("scroll", onActivity, { passive: true });  // scroll does not leave the shadow root
   ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
   root.querySelector(".close").addEventListener("click", close);
   return close;
@@ -1320,6 +1356,7 @@ class LumicoSentinelWidgetCard extends SentinelCardBase {
       schema: [
         { name: "list_path", selector: { navigation: {} } },
         { name: "hide_when_empty", selector: { boolean: {} } },
+        { name: "popup_timeout", selector: { number: { min: 0, max: 600, step: 5, mode: "box" } } },
       ],
       computeLabel: (s) => tr(currentHass(), `f_${s.name}`),
     };
@@ -1408,7 +1445,7 @@ class LumicoSentinelWidgetCard extends SentinelCardBase {
     const root = this.shadowRoot;
     applyMarquee(root);
     bindSirenBtns(root, hass);
-    root.querySelector(".top")?.addEventListener("click", () => openListPopup(hass));
+    root.querySelector(".top")?.addEventListener("click", () => openListPopup(hass, { timeout: this._config.popup_timeout }));
     root.querySelector(".strip")?.addEventListener("click", () => { this._open = !this._open; this._render(); });
     root.querySelectorAll(".mini").forEach((m) => m.addEventListener("click", () => {
       const ev = evs.find((x) => x.id === Number(m.dataset.id));
