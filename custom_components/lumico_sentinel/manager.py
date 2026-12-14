@@ -23,6 +23,7 @@ from .const import (
 )
 from .items import ItemStore
 from .notify import Notifier
+from .sirens import SirenGuard
 from .store import EventStore
 from .watchers import WATCHERS, Watcher
 
@@ -43,6 +44,7 @@ class SentinelManager:
         }
         self.items = ItemStore(hass)
         self.notifier = Notifier(self)
+        self.sirens = SirenGuard(self)
         self.watchers: list[Watcher] = []
         self.active_keys: set[str] = set()
         self._unsubs: list[Callable[[], None]] = []
@@ -70,6 +72,7 @@ class SentinelManager:
     async def async_setup(self) -> None:
         await self.hass.async_add_executor_job(self.store.open)
         await self.items.async_load()
+        await self.sirens.async_load()
         self.active_keys = await self.hass.async_add_executor_job(self.store.active_keys)
         await self.notifier.async_start(await self.hass.async_add_executor_job(self.store.list_open))
         await self._refresh_summary()
@@ -96,6 +99,7 @@ class SentinelManager:
             async_track_time_interval(self.hass, self._tick, timedelta(seconds=30))
         )
         await self.async_reload_items()
+        await self.sirens.async_resume()
 
     async def async_reload_items(self) -> None:
         """Rebuilds watchers from item definitions and re-evaluates states."""
@@ -152,6 +156,7 @@ class SentinelManager:
     async def async_unload(self) -> None:
         self._running = False
         self.notifier.async_stop()
+        self.sirens.async_unload()
         while self._watch_unsubs:
             self._watch_unsubs.pop()()
         self.watchers = []

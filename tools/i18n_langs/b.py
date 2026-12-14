@@ -31,6 +31,7 @@ T["cs"] = [
     "Zruší potvrzení; událost se vrátí do seznamu aktivních.",
     "Nevyžaduje potvrzení", "Informativní událost: viditelná, dokud trvá, po skončení zmizí beze stopy.",
     "Připomínka", "Připomínka (nejnižší)",
+    "Vypnout všechny sirény", "Vypne všechny sirény v Home Assistant a opakuje příkaz až 2 minuty, dokud některá stále hlásí zapnuto. Události se nepotvrzují.",
 ]
 
 T["sk"] = [
@@ -64,6 +65,7 @@ T["sk"] = [
     "Zruší potvrdenie; udalosť sa vráti do zoznamu aktívnych.",
     "Nevyžaduje potvrdenie", "Informatívna udalosť: viditeľná, kým trvá, po skončení zmizne bez stopy.",
     "Pripomienka", "Pripomienka (najnižšia)",
+    "Vypnúť všetky sirény", "Vypne všetky sirény v Home Assistant a opakuje príkaz až 2 minúty, kým niektorá stále hlási zapnuté. Udalosti sa nepotvrdzujú.",
 ]
 
 T["sl"] = [
@@ -97,6 +99,7 @@ T["sl"] = [
     "Odstrani potrditev; dogodek se vrne na seznam aktivnih.",
     "Potrditev ni potrebna", "Informativni dogodek: viden, dokler traja, ob koncu izgine brez sledu.",
     "Opomnik", "Opomnik (najnižja)",
+    "Izklopi vse sirene", "Izklopi vse sirene v Home Assistant in ponavlja ukaz do 2 minuti, dokler katera še poroča, da je vklopljena. Dogodki niso potrjeni.",
 ]
 
 T["hr"] = [
@@ -130,6 +133,7 @@ T["hr"] = [
     "Uklanja potvrdu; događaj se vraća na popis aktivnih.",
     "Nije potrebna potvrda", "Informativni događaj: vidljiv dok traje, nakon završetka nestaje bez traga.",
     "Podsjetnik", "Podsjetnik (najniži)",
+    "Isključi sve sirene", "Isključuje sve sirene u Home Assistantu i ponavlja naredbu do 2 minute dok neka još javlja da je uključena. Događaji se ne potvrđuju.",
 ]
 
 T["bg"] = [
@@ -163,6 +167,7 @@ T["bg"] = [
     "Премахва потвърждението; събитието се връща в списъка с активни.",
     "Не изисква потвърждение", "Информативно събитие: видимо, докато трае, изчезва без следа, когато приключи.",
     "Напомняне", "Напомняне (най-нисък)",
+    "Изключи всички сирени", "Изключва всички сирени в Home Assistant и повтаря командата до 2 минути, докато някоя все още отчита, че е включена. Събитията не се потвърждават.",
 ]
 
 T["ro"] = [
@@ -196,6 +201,7 @@ T["ro"] = [
     "Elimină confirmarea; evenimentul revine în lista celor active.",
     "Nu necesită confirmare", "Eveniment informativ: vizibil cât durează, dispare fără urmă când se încheie.",
     "Memento", "Memento (cel mai scăzut)",
+    "Oprește toate sirenele", "Oprește toate sirenele din Home Assistant și repetă comanda timp de cel mult 2 minute cât timp o sirenă raportează încă pornită. Evenimentele nu sunt confirmate.",
 ]
 
 T["hu"] = [
@@ -229,4 +235,5 @@ T["hu"] = [
     "Visszavonja a nyugtázást; az esemény visszakerül az aktív listára.",
     "Nem igényel nyugtázást", "Tájékoztató esemény: amíg tart, látható, megszűnésekor nyom nélkül eltűnik.",
     "Emlékeztető", "Emlékeztető (legalacsonyabb)",
+    "Összes sziréna kikapcsolása", "Kikapcsolja a Home Assistant összes szirénáját, és legfeljebb 2 percig ismétli a parancsot, amíg valamelyik még bekapcsoltnak jelez. Az eseményeket nem nyugtázza.",
 ]

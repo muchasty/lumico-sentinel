@@ -159,6 +159,10 @@
           "description": "ID des Ereignisses."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Alle Sirenen ausschalten",
+      "description": "Schaltet alle Sirenen in Home Assistant aus und wiederholt den Befehl bis zu 2 Minuten lang, solange eine Sirene noch als eingeschaltet gemeldet wird. Ereignisse werden nicht bestätigt."
     }
   }
 }

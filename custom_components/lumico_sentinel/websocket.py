@@ -211,6 +211,16 @@ async def ws_notify_test(hass, connection, msg) -> None:
     connection.send_result(msg["id"], await _manager(hass).notifier.async_test(msg["severity"]))
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{WS}/sirens/off"})
+@websocket_api.async_response
+async def ws_sirens_off(hass, connection, msg) -> None:
+    """Emergency button: silence every siren. Open to all users (it only makes the house quieter)."""
+    if _not_loaded(connection, msg):
+        return
+    sirens = await _manager(hass).sirens.async_all_off()
+    connection.send_result(msg["id"], {"sirens": sirens})
+
+
 def _automations_using(hass, key: str) -> list[dict[str, Any]]:
     """Automations whose configuration calls lumico_sentinel with this key."""
     import json as _json
@@ -318,5 +328,5 @@ async def ws_options_set(hass, connection, msg) -> None:
 def async_register_websocket(hass: HomeAssistant) -> None:
     for handler in (ws_list, ws_history, ws_ack, ws_unack, ws_subscribe, ws_config,
                     ws_items_list, ws_items_save, ws_items_delete, ws_options_set,
-                    ws_options_get, ws_notify_test):
+                    ws_options_get, ws_notify_test, ws_sirens_off):
         websocket_api.async_register_command(hass, handler)

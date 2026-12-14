@@ -159,6 +159,10 @@
           "description": "ID van de gebeurtenis."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Alle sirenes uitschakelen",
+      "description": "Schakelt alle sirenes in Home Assistant uit en herhaalt de opdracht maximaal 2 minuten zolang een sirene nog als aan wordt gemeld. Gebeurtenissen worden niet bevestigd."
     }
   }
 }

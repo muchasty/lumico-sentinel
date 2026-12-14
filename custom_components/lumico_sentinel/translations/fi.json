@@ -159,6 +159,10 @@
           "description": "Tapahtuman tunniste."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Sammuta kaikki sireenit",
+      "description": "Sammuttaa kaikki Home Assistantin sireenit ja toistaa komentoa enintään 2 minuutin ajan, kun jokin sireeni ilmoittaa vielä olevansa päällä. Tapahtumia ei kuitata."
     }
   }
 }

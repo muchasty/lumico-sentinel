@@ -159,6 +159,10 @@
           "description": "Sündmuse ID."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Lülita kõik sireenid välja",
+      "description": "Lülitab Home Assistantis kõik sireenid välja ja kordab käsku kuni 2 minutit, kui mõni sireen teatab veel, et on sees. Sündmusi ei kinnitata."
     }
   }
 }

@@ -159,6 +159,10 @@
           "description": "Händelsens ID."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Stäng av alla sirener",
+      "description": "Stänger av alla sirener i Home Assistant och upprepar kommandot i upp till 2 minuter medan någon siren fortfarande rapporterar på. Händelser kvitteras inte."
     }
   }
 }

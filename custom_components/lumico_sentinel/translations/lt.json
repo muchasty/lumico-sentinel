@@ -159,6 +159,10 @@
           "description": "Įvykio ID."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Išjungti visas sirenas",
+      "description": "Išjungia visas Home Assistant sirenas ir kartoja komandą iki 2 minučių, kol kuri nors sirena vis dar praneša, kad įjungta. Įvykiai nepatvirtinami."
     }
   }
 }

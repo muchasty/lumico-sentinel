@@ -159,6 +159,10 @@
           "description": "ID zdarzenia."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Wyłącz wszystkie syreny",
+      "description": "Wyłącza wszystkie syreny w Home Assistant i ponawia polecenie przez maksymalnie 2 minuty, dopóki któraś zgłasza stan włączony. Zdarzenia nie są potwierdzane."
     }
   }
 }

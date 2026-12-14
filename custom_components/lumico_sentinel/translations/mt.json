@@ -159,6 +159,10 @@
           "description": "ID tal-avveniment."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Itfi s-sireni kollha",
+      "description": "Jitfi s-sireni kollha f'Home Assistant u jirrepeti l-kmand sa 2 minuti sakemm xi sirena għadha tirrapporta li hija mixgħula. L-avvenimenti ma jiġux ikkonfermati."
     }
   }
 }

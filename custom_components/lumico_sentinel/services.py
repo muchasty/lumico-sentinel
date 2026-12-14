@@ -1,4 +1,4 @@
-"""Services for automations: lumico_sentinel.raise / clear / ack / unack."""
+"""Services for automations: lumico_sentinel.raise / clear / ack / unack / sirens_off."""
 
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ ACK_SCHEMA = vol.All(
     cv.has_at_least_one_key("key", "event_id"),
 )
 UNACK_SCHEMA = vol.Schema({vol.Required("event_id"): vol.Coerce(int)})
+SIRENS_OFF_SCHEMA = vol.Schema({})
 
 
 def _manager(hass: HomeAssistant):
@@ -105,3 +106,11 @@ def async_register_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, "clear", handle_clear, schema=CLEAR_SCHEMA)
     hass.services.async_register(DOMAIN, "ack", handle_ack, schema=ACK_SCHEMA)
     hass.services.async_register(DOMAIN, "unack", handle_unack, schema=UNACK_SCHEMA)
+
+    async def handle_sirens_off(call: ServiceCall) -> ServiceResponse:
+        return {"sirens": await _manager(hass).sirens.async_all_off()}
+
+    hass.services.async_register(
+        DOMAIN, "sirens_off", handle_sirens_off, schema=SIRENS_OFF_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )

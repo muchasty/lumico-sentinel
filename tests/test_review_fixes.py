@@ -57,7 +57,7 @@ async def test_items_list_reads_db_in_executor(hass: HomeAssistant, hass_ws_clie
 
 # 2. sirens always stop on their own: 10-180 s, no "until acknowledged"
 def test_siren_seconds_limits():
-    from custom_components.lumico_sentinel.notify import siren_seconds
+    from custom_components.lumico_sentinel.sirens import siren_seconds
 
     assert siren_seconds(None) == 180
     assert siren_seconds(0) == 10
@@ -90,7 +90,8 @@ async def test_siren_stops_without_ack(hass: HomeAssistant, hass_ws_client, free
     freezer.tick(timedelta(seconds=11))
     async_fire_time_changed(hass, dt_util.utcnow())
     await hass.async_block_till_done()
-    assert len(sirens_off) == 1  # stopped without anyone acknowledging
+    # stopped without anyone acknowledging
+    assert sorted(e for c in sirens_off for e in c.data["entity_id"]) == ["siren.garage", "siren.hall"]
 
 
 # 3. an alarm raised during a backup is notified right away

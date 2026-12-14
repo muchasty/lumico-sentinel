@@ -63,4 +63,6 @@ KEYS = [
     "Informational event: shown while active, removed without a trace when it clears.",  # 55
     "Reminder",  # 56
     "Reminder (lowest)",  # 57
+    "Silence all sirens",  # 58
+    "Turns off every siren in Home Assistant and repeats the command for up to 2 minutes while a siren still reports on. Events are not acknowledged.",  # 59
 ]

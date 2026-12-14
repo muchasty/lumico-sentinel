@@ -6,7 +6,7 @@
  * Loaded automatically by the lumico_sentinel integration (no manual resource).
  */
 
-const VERSION = "0.11.1";
+const VERSION = "0.12.0";
 const WS = "lumico_sentinel";
 /* Sirens always stop on their own (no "until acknowledged"): 10–180 s, same limits as const.py */
 const SIREN_MIN = 10, SIREN_MAX = 180, SIREN_DEFAULT = 180;
@@ -24,7 +24,7 @@ const BASE_URL = new URL(".", import.meta.url).href;
   st.textContent = `@font-face{font-family:"LS Inter";src:url("${BASE_URL}Inter-var.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}`;
   document.head.appendChild(st);
 })();
-const FONT = `"LS Inter", Inter, system-ui, sans-serif`;
+const FONT = `'LS Inter', Inter, system-ui, sans-serif`;  // single quotes: FONT is also used inside style="..." attributes
 
 /* ------------------------------------------------------------------ i18n */
 const I18N = {
@@ -38,6 +38,11 @@ const I18N = {
     load_more: "Load more",
     ack_btn: "Acknowledge",
     still_active: "still active",
+    sirens_off_n: "Silence sirens ({n})",
+    sirens_off_all: "Silence all sirens",
+    sirens_off_busy: "Silencing sirens…",
+    sirens_off_failed: "Could not silence the sirens. Try again.",
+    sirens_off_hint: "Turns off every siren in Home Assistant and repeats it for 2 minutes. Events stay on the list.",
     all_good: "All good",
     all_acked: "All acknowledged",
     n_still_active: "{n} still active",
@@ -278,6 +283,11 @@ const I18N = {
     load_more: "Wczytaj więcej",
     ack_btn: "Przyjmuję",
     still_active: "nadal aktywne",
+    sirens_off_n: "Wyłącz syreny ({n})",
+    sirens_off_all: "Wyłącz wszystkie syreny",
+    sirens_off_busy: "Wyłączam syreny…",
+    sirens_off_failed: "Nie udało się wyłączyć syren. Spróbuj ponownie.",
+    sirens_off_hint: "Wyłącza wszystkie syreny w Home Assistant i ponawia to przez 2 minuty. Zdarzenia zostają na liście.",
     all_good: "Wszystko w porządku",
     all_acked: "Wszystko potwierdzone",
     n_still_active: "nadal aktywne: {n}",
@@ -801,6 +811,41 @@ function runTapAction(node, ev) {
   return false;
 }
 
+/* ------------------------------------------------------------ sirens */
+/** Siren entities that report "on" right now. */
+function sirensOn(hass) {
+  const st = hass?.states || {};
+  return Object.keys(st).filter((e) => e.startsWith("siren.") && st[e].state === "on");
+}
+const sirenSig = (hass) => sirensOn(hass).join(",");
+/**
+ * Emergency button: turns off every siren (Sentinel repeats it for 2 minutes).
+ * Shown only while a siren reports "on", unless `always` (panel).
+ */
+function sirenBtnHtml(hass, t, { always = false, style = "" } = {}) {
+  const n = sirensOn(hass).length;
+  if (!n && !always) return "";
+  const hot = n > 0;
+  const label = hot ? tr(hass, "sirens_off_n", { n }) : tr(hass, "sirens_off_all");
+  return `<button class="ls-sirens-off" style="min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: ${FONT}; font-size: 15px; font-weight: 650; cursor: pointer; background: ${hot ? t.alarm : t.pill}; color: ${hot ? "#FFFFFF" : t.text}; ${style}">
+    <ha-icon icon="mdi:volume-off" style="--mdc-icon-size: 20px"></ha-icon><span>${esc(label)}</span></button>`;
+}
+function bindSirenBtns(root, hass) {
+  root.querySelectorAll(".ls-sirens-off").forEach((b) => b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const span = b.querySelector("span");
+    b.disabled = true;
+    span.textContent = tr(hass, "sirens_off_busy");
+    try {
+      await hass.connection.sendMessagePromise({ type: `${WS}/sirens/off` });
+    } catch (err) {
+      console.error("LUMICO Sentinel: silencing sirens failed", err);
+      span.textContent = tr(hass, "sirens_off_failed");
+    }
+    b.disabled = false;
+  }));
+}
+
 /* --------------------------------------------------- slide confirm (52/60) */
 /* Mockup: track 60 px high, radius 30, knob 52 px at 4 px padding; fill = knob + 8 px;
    only the knob starts a drag; confirms at >= 90 % of travel. */
@@ -1116,6 +1161,13 @@ class SentinelCardBase extends HTMLElement {
       this._store = SentinelStore.for(hass);
       this._unsub = this._store.subscribe(() => this._render());
     }
+    // The siren button follows siren states, which do not come through the store.
+    const sig = sirenSig(hass);
+    if (sig !== this._sirenSig) {
+      const first = this._sirenSig === undefined;
+      this._sirenSig = sig;
+      if (!first && this._ready()) this._render();
+    }
   }
   connectedCallback() {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
@@ -1226,6 +1278,7 @@ class LumicoSentinelListCard extends SentinelCardBase {
             <button data-tab="all" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; ${all ? on : off}">${esc(tr(hass, "tab_all"))}</button>
           </div>
         </header>
+        ${sirenBtnHtml(hass, t, { style: "margin-top: 16px" })}
         <div style="height: 1px; margin: 16px 0 8px; background: ${t.divider}"></div>
         ${evs.length ? evs.map(row).join("") : `<div style="display: flex; align-items: center; gap: 14px; padding: 10px 0">
             <div style="width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: ${t.ok}; color: ${t.card}">${svg("check", 20, 2.4)}</div>
@@ -1236,6 +1289,7 @@ class LumicoSentinelListCard extends SentinelCardBase {
       </section></ha-card>`;
     const root = this.shadowRoot;
     applyMarquee(root);
+    bindSirenBtns(root, hass);
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
       this._tab = b.dataset.tab;
       if (this._tab === "all") this._loadArchive(true); else this._render();
@@ -1293,7 +1347,7 @@ class LumicoSentinelWidgetCard extends SentinelCardBase {
     const isOk = !top;
     const allAcked = !top && ackedActive.length > 0;
     // Optional: hide the whole card when nothing needs attention (still visible in the dashboard editor).
-    const hide = isOk && this._config.hide_when_empty && !this.editMode && !this.preview;
+    const hide = isOk && this._config.hide_when_empty && !this.editMode && !this.preview && !sirensOn(hass).length;
     if (hide !== !!this._hiddenState) {
       this._hiddenState = hide;
       this.hidden = hide;
@@ -1349,9 +1403,11 @@ class LumicoSentinelWidgetCard extends SentinelCardBase {
       <section style="border-radius: 20px; border: ${border(opts)}; background: ${cardBg}; overflow: hidden; transition: background 0.3s ease; font-family: ${FONT}">
         <div style="background-image: ${R.img}; box-shadow: ${R.sh}">${body}</div>
         ${strip}
+        ${sirenBtnHtml(hass, t, { style: "width: calc(100% - 24px); margin: 0 12px 12px" })}
       </section></ha-card>`;
     const root = this.shadowRoot;
     applyMarquee(root);
+    bindSirenBtns(root, hass);
     root.querySelector(".top")?.addEventListener("click", () => openListPopup(hass));
     root.querySelector(".strip")?.addEventListener("click", () => { this._open = !this._open; this._render(); });
     root.querySelectorAll(".mini").forEach((m) => m.addEventListener("click", () => {
@@ -1671,6 +1727,7 @@ class LumicoSentinelPanel extends HTMLElement {
     }
     this._listCard.hass = hass;
     root.querySelector(".listslot").appendChild(this._listCard);
+    bindSirenBtns(root, hass);
 
     root.querySelectorAll("input[data-opt]").forEach((inp) => {
       const k = inp.dataset.opt;
@@ -1797,6 +1854,9 @@ class LumicoSentinelPanel extends HTMLElement {
           <div style="font-size: 13px; color: ${t.sub}">${esc(T("n_sub"))}</div></div>
       </header>
       <div style="height: 1px; margin: 16px 0 4px; background: ${t.divider}"></div>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin: 10px 0 6px">
+        ${sirenBtnHtml(this._hass, t, { always: true, style: "align-self: flex-start" })}
+        <span style="font-size: 12px; color: ${t.sub}">${esc(T("sirens_off_hint"))}</span></div>
       <div class="lbl" style="color: ${t.sub}; margin: 10px 0 2px">${esc(T("n_devices"))}</div>
       ${phones.length ? phones.map(phoneRow).join("") : `<div style="padding: 10px 0; font-size: 13px; color: ${t.sub}">${esc(T("n_no_phones"))}</div>`}
       <div class="lbl" style="color: ${t.sub}; margin: 18px 0 2px">${esc(T("n_by_sev"))}</div>
@@ -2429,10 +2489,22 @@ function openPopup(hass, ev, more, cfg) {
         <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: ${t.sub}">${lines}
           ${more ? `<span style="color: ${t.text}; font-weight: 600">${esc(tr(hass, "pop_more", { n: more }))}</span>` : ""}</div>
         <lumico-sentinel-slide-confirm aria-label="${esc(tr(hass, "slide_aria"))}"></lumico-sentinel-slide-confirm>
+        <div class="sirenslot"></div>
         <div style="display: flex; justify-content: center">
           <button class="later" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; font-family: ${FONT}; font-size: 14px; font-weight: 600; cursor: pointer; background: ${t.pill}; color: ${t.text}">${esc(tr(hass, "pop_later", { m: cfg.snooze_minutes || 10 }))}</button></div>
       </section>
     </div>`;
+  // Siren button: follows siren states while the pop-up is open (see the pop-up card's hass setter).
+  api.syncSirens = (h) => {
+    const sig = sirenSig(h);
+    if (sig === api.sirenSig) return;
+    api.sirenSig = sig;
+    const slot = root.querySelector(".sirenslot");
+    slot.innerHTML = sirenBtnHtml(h, t, { style: "width: 100%" });
+    slot.style.display = slot.innerHTML ? "" : "none";
+    bindSirenBtns(slot, h);
+  };
+  api.syncSirens(hass);
   const slider = root.querySelector("lumico-sentinel-slide-confirm");
   slider.label = tr(hass, ev.type === "maintenance" ? "slide_done" : "slide_ack");
   slider.doneLabel = tr(hass, ev.type === "maintenance" ? "done_maint" : "done_ack");
@@ -2477,6 +2549,7 @@ class LumicoSentinelPopupCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (!this._unsub && this.isConnected) this._start();
+    POPUP.active?.syncSirens?.(hass);
   }
   set editMode(v) { this._edit = !!v; this._paint(); }
   set preview(v) { this._prev = !!v; this._paint(); }

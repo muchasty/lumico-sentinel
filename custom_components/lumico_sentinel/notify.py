@@ -19,23 +19,10 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.event import async_call_later, async_track_time_change
+from homeassistant.helpers.event import async_track_time_change
 
-from .const import SEVERITY_RANK, SIREN_SECONDS_DEFAULT, SIREN_SECONDS_MAX, SIREN_SECONDS_MIN
+from .const import SEVERITY_RANK
 
-
-def siren_seconds(value: Any) -> int:
-    """Siren duration from a rule: default when missing, always within the limit.
-
-    There is no "until acknowledged" setting: a siren must stop on its own.
-    """
-    if value is None:
-        return SIREN_SECONDS_DEFAULT
-    try:
-        seconds = int(value)
-    except (TypeError, ValueError):
-        return SIREN_SECONDS_DEFAULT
-    return max(SIREN_SECONDS_MIN, min(SIREN_SECONDS_MAX, seconds))
 
 if TYPE_CHECKING:
     from .manager import SentinelManager
@@ -43,8 +30,6 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 TAG_PREFIX = "lumico_sentinel_"
-# SirenEntityFeature.DURATION (not imported, to keep "siren" out of the manifest)
-SIREN_FEATURE_DURATION = 16
 SEVERITY_ORDER = ("alarm", "warning", "info", "reminder")
 
 TEXTS: dict[str, dict[str, str]] = {
@@ -202,7 +187,7 @@ class Notifier:
         for svc in sent.get("push", []):
             await self._call_notify(svc, {"message": "clear_notification", "data": {"tag": tag}})
         if sent.get("sirens"):
-            await self._sirens_off(sent["sirens"])
+            await self.manager.sirens.async_turn_off(sent["sirens"])
 
     # ------------------------------------------------------------ sending
     async def _send_event(self, event: dict[str, Any]) -> None:
@@ -220,7 +205,7 @@ class Notifier:
             await self._send_email(f"{self._t('sev_' + event['severity'])}: {title}", message or title)
         sirens = [e for e in rule.get("sirens") or [] if self.hass.states.get(e)] if ch["sirens"] else []
         if sirens:
-            await self._sirens_on(sirens, siren_seconds(rule.get("siren_seconds")))
+            await self.manager.sirens.async_turn_on(sirens, rule.get("siren_seconds"))
             sent["sirens"] = sirens
         if sent["push"] or sent["sirens"]:
             self._sent[event["id"]] = sent
@@ -272,40 +257,6 @@ class Notifier:
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("LUMICO Sentinel: e-mail failed: %s", err)
             return False
-
-    async def _sirens_on(self, sirens: list[str], seconds: int) -> None:
-        """Turns sirens on for a limited time; they always stop on their own.
-
-        Sirens that support a duration also get it, so they stop even if
-        Home Assistant restarts before the timer below runs.
-        """
-        seconds = siren_seconds(seconds)
-        with_duration = [
-            e for e in sirens
-            if (st := self.hass.states.get(e)) is not None
-            and int(st.attributes.get("supported_features") or 0) & SIREN_FEATURE_DURATION
-        ]
-        plain = [e for e in sirens if e not in with_duration]
-        try:
-            if with_duration:
-                await self.hass.services.async_call(
-                    "siren", "turn_on", {"entity_id": with_duration, "duration": seconds}, blocking=True
-                )
-            if plain:
-                await self.hass.services.async_call("siren", "turn_on", {"entity_id": plain}, blocking=True)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("LUMICO Sentinel: sirens failed: %s", err)
-
-        async def _off(_now) -> None:
-            await self._sirens_off(sirens)
-
-        async_call_later(self.hass, seconds, _off)
-
-    async def _sirens_off(self, sirens: list[str]) -> None:
-        try:
-            await self.hass.services.async_call("siren", "turn_off", {"entity_id": sirens}, blocking=True)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("LUMICO Sentinel: sirens off failed: %s", err)
 
     # ------------------------------------------------------------ test + digest
     async def async_test(self, severity: str) -> dict[str, Any]:

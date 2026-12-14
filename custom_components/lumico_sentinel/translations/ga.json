@@ -159,6 +159,10 @@
           "description": "Aitheantas an imeachta."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Múch gach bonnán",
+      "description": "Múchann sé gach bonnán in Home Assistant agus déanann sé an t-ordú arís ar feadh suas le 2 nóiméad fad a thuairiscíonn bonnán go bhfuil sé ar siúl fós. Ní admhaítear imeachtaí."
     }
   }
 }

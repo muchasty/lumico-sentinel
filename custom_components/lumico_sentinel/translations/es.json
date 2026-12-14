@@ -159,6 +159,10 @@
           "description": "ID del evento."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Apagar todas las sirenas",
+      "description": "Apaga todas las sirenas de Home Assistant y repite la orden durante un máximo de 2 minutos mientras alguna siga indicando que está encendida. Los eventos no se confirman."
     }
   }
 }

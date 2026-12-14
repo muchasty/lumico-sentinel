@@ -159,6 +159,10 @@
           "description": "ID udalosti."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Vypnúť všetky sirény",
+      "description": "Vypne všetky sirény v Home Assistant a opakuje príkaz až 2 minúty, kým niektorá stále hlási zapnuté. Udalosti sa nepotvrdzujú."
     }
   }
 }

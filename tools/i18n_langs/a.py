@@ -31,6 +31,7 @@ T["pl"] = [
     "Kasuje potwierdzenie; zdarzenie wraca na listę aktywnych.",
     "Nie wymaga potwierdzenia", "Zdarzenie informacyjne: widoczne, dopóki trwa, po ustąpieniu znika bez śladu.",
     "Przypomnienie", "Przypomnienie (najniższy)",
+    "Wyłącz wszystkie syreny", "Wyłącza wszystkie syreny w Home Assistant i ponawia polecenie przez maksymalnie 2 minuty, dopóki któraś zgłasza stan włączony. Zdarzenia nie są potwierdzane.",
 ]
 
 T["de"] = [
@@ -64,6 +65,7 @@ T["de"] = [
     "Hebt die Bestätigung auf; das Ereignis kehrt in die Liste der aktiven Ereignisse zurück.",
     "Keine Bestätigung nötig", "Informationsereignis: sichtbar, solange es besteht, verschwindet spurlos, wenn es endet.",
     "Erinnerung", "Erinnerung (niedrigste)",
+    "Alle Sirenen ausschalten", "Schaltet alle Sirenen in Home Assistant aus und wiederholt den Befehl bis zu 2 Minuten lang, solange eine Sirene noch als eingeschaltet gemeldet wird. Ereignisse werden nicht bestätigt.",
 ]
 
 T["fr"] = [
@@ -97,6 +99,7 @@ T["fr"] = [
     "Annule l'acquittement ; l'événement revient dans la liste des actifs.",
     "Aucune confirmation requise", "Événement informatif : visible tant qu'il dure, supprimé sans trace à sa fin.",
     "Rappel", "Rappel (le plus bas)",
+    "Couper toutes les sirènes", "Éteint toutes les sirènes de Home Assistant et répète la commande pendant 2 minutes au maximum tant qu’une sirène est encore signalée comme active. Les événements ne sont pas acquittés.",
 ]
 
 T["it"] = [
@@ -130,6 +133,7 @@ T["it"] = [
     "Rimuove la conferma; l'evento torna nell'elenco degli attivi.",
     "Nessuna conferma richiesta", "Evento informativo: visibile finché dura, rimosso senza traccia quando termina.",
     "Promemoria", "Promemoria (minima)",
+    "Spegni tutte le sirene", "Spegne tutte le sirene in Home Assistant e ripete il comando per un massimo di 2 minuti finché una sirena risulta ancora accesa. Gli eventi non vengono confermati.",
 ]
 
 T["es"] = [
@@ -163,6 +167,7 @@ T["es"] = [
     "Elimina la confirmación; el evento vuelve a la lista de activos.",
     "No requiere confirmación", "Evento informativo: visible mientras dura, se elimina sin rastro al terminar.",
     "Recordatorio", "Recordatorio (mínima)",
+    "Apagar todas las sirenas", "Apaga todas las sirenas de Home Assistant y repite la orden durante un máximo de 2 minutos mientras alguna siga indicando que está encendida. Los eventos no se confirman.",
 ]
 
 T["pt"] = [
@@ -196,6 +201,7 @@ T["pt"] = [
     "Remove a confirmação; o evento volta à lista de ativos.",
     "Não requer confirmação", "Evento informativo: visível enquanto dura, removido sem rasto quando termina.",
     "Lembrete", "Lembrete (mínima)",
+    "Desligar todas as sirenes", "Desliga todas as sirenes do Home Assistant e repete o comando durante até 2 minutos enquanto alguma ainda indicar que está ligada. Os eventos não são confirmados.",
 ]
 
 T["nl"] = [
@@ -229,4 +235,5 @@ T["nl"] = [
     "Verwijdert de bevestiging; de gebeurtenis keert terug naar de lijst met actieve items.",
     "Geen bevestiging nodig", "Informatieve gebeurtenis: zichtbaar zolang ze duurt, verdwijnt spoorloos als ze eindigt.",
     "Herinnering", "Herinnering (laagst)",
+    "Alle sirenes uitschakelen", "Schakelt alle sirenes in Home Assistant uit en herhaalt de opdracht maximaal 2 minuten zolang een sirene nog als aan wordt gemeld. Gebeurtenissen worden niet bevestigd.",
 ]

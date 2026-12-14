@@ -159,6 +159,10 @@
           "description": "Hendelsens ID."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Slå av alle sirener",
+      "description": "Slår av alle sirener i Home Assistant og gjentar kommandoen i opptil 2 minutter så lenge en sirene fortsatt melder på. Hendelser kvitteres ikke."
     }
   }
 }

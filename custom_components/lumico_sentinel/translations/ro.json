@@ -159,6 +159,10 @@
           "description": "ID-ul evenimentului."
         }
       }
+    },
+    "sirens_off": {
+      "name": "Oprește toate sirenele",
+      "description": "Oprește toate sirenele din Home Assistant și repetă comanda timp de cel mult 2 minute cât timp o sirenă raportează încă pornită. Evenimentele nu sunt confirmate."
     }
   }
 }
